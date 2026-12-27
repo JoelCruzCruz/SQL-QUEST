@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL Quest onboarding</title>
+<meta name="claude:search" content="Plataforma de entrenamiento de SQL que simula tus primeros meses en el equipo de datos de una tienda en línea ficticia, con tres niveles (Junior, Semi-senior, Senior), 15 días de trabajo y 70 retos reales: consultas, joins, calidad de datos, ETL, funciones de ventana, embudos de producto, rendimiento y un incidente en producción. Cada consulta se ejecuta en SQLite dentro del navegador, se corrige al instante y recibe un code review de un senior, opcionalmente con IA de Gemini. Ganas experiencia y subes de puesto, como un bootcamp o simulador de carrera.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0c12,#e7eaf6);--mut:light-dark(#4b5271,#9ba3c6);--pale:light-dark(#eef2ff,#131a33);--line:light-dark(#d3daf4,#262f52);--co:#1240e0;--coT:light-dark(#1240e0,#7d97ff);--ok:light-dark(#08743b,#5ee08f);--bad:light-dark(#b8202a,#ff8a8f);--warn:light-dark(#9a5b00,#ffc861);--card:light-dark(#ffffff,#0f1426)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:44px;padding:0 14px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--coT);outline-offset:2px}
+button.pri{background:var(--co);border-color:var(--co);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+a{color:var(--coT)}
+code,pre,textarea.ed{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+code{background:var(--pale);padding:1px 5px;border-radius:4px;font-size:.9em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--pale);padding:10px 12px;border-radius:8px;font-size:14px;margin:8px 0;white-space:pre}
+
+header{background:var(--co);color:#fff;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px max(16px,2vw)}
+header h1{font-size:22px;font-weight:700}
+header .co{opacity:.85;font-size:14px}
+header .sp{flex:1}
+.chip{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.12);border-radius:10px;padding:6px 6px 6px 12px}
+.chip b{font-family:"Space Grotesk";font-size:15px}
+.chip small{display:block;font-size:13px;opacity:.85}
+.xpbar{width:140px;height:6px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden;margin-top:4px}
+.xpbar i{display:block;height:100%;background:#fff}
+.chip button{background:#fff;color:var(--co);border:0;font-weight:600}
+
+.app{display:grid;grid-template-columns:280px minmax(0,1fr) 270px;min-height:calc(100vh - 64px)}
+nav,#schema{background:var(--pale);padding:14px;overflow-x:hidden;border-right:1px solid var(--line);overflow-y:auto;max-height:calc(100vh - 64px);position:sticky;top:0}
+#schema{border-right:0;border-left:1px solid var(--line)}
+nav h2,#schema h2{font-size:15px;margin:4px 0 10px}
+.lvl{font:700 13px "Space Grotesk";color:#fff;background:var(--co);border-radius:6px;padding:5px 10px;margin:16px 0 8px;display:flex;justify-content:space-between}
+.lvl.lock{background:var(--mut)}
+.day{margin-bottom:12px}
+.day h3{font-size:14px;display:flex;justify-content:space-between;gap:8px;color:var(--mut);margin-bottom:4px}
+.day.lock h3 span:last-child::after{content:"bloqueado";font-family:Inter;font-weight:500;font-size:13px}
+.mi{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:4px 8px;min-height:38px;font-size:14px}
+.mi:hover{background:var(--card)}
+.mi.on{background:var(--card);box-shadow:inset 3px 0 0 var(--co);font-weight:600}
+.mi .dot{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--mut)}
+.mi.done .dot{background:var(--ok);border-color:var(--ok)}
+.mi.seen .dot{background:var(--mut)}
+.day.lock .mi{opacity:.5}
+.sand{width:100%;margin-bottom:6px;font-weight:600}
+
+main{padding:18px max(16px,2.2vw) 40px;display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;gap:12px;align-items:flex-start}
+.av{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:#fff;font:700 16px "Space Grotesk"}
+.bubble{background:var(--card);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:10px 14px;max-width:780px}
+.bubble .who{font-size:14px;color:var(--mut)}
+.bubble .who b{color:var(--ink)}
+.bubble p{margin:6px 0 0}
+.task{background:var(--pale);border-radius:12px;padding:14px 16px;display:grid;gap:6px}
+.task h2{font-size:clamp(22px,2.6vw,32px)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut)}
+.meta b{color:var(--ink);font-weight:600}
+.edwrap{border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.edwrap:focus-within{border-color:var(--co)}
+textarea.ed{display:block;width:100%;min-height:170px;resize:vertical;border:0;padding:14px;font-size:16px;line-height:1.5;background:transparent;outline:0;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:8px;border-top:1px solid var(--line);background:var(--pale);align-items:center}
+.bar .sp{flex:1}
+.bar small{color:var(--mut);font-size:13px}
+.fb{border-radius:10px;padding:12px 14px;font-weight:500;display:none}
+.fb.ok{display:block;background:light-dark(#e3f7ea,#0c2a1a);color:var(--ok)}
+.fb.bad{display:block;background:light-dark(#fde8e9,#2e1014);color:var(--bad)}
+.fb button{margin-top:8px}
+.hints{display:grid;gap:8px}
+.hint{border-left:3px solid var(--coT);padding:6px 12px;background:var(--pale);border-radius:0 8px 8px 0;font-size:15px}
+.res{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.res .rh{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--pale);font-size:14px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-family:"Space Grotesk";font-weight:600;background:var(--card);position:sticky;top:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+td i{color:var(--mut)}
+.tbody{max-height:420px;overflow:auto}
+.intro{background:var(--co);color:#fff;border-radius:14px;padding:16px 18px;display:grid;gap:8px}
+.intro h2{font-size:clamp(24px,3vw,36px)}
+.intro code{background:rgba(255,255,255,.16);color:#fff}
+.intro p{margin:0;max-width:75ch}
+
+.review{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.review .rt{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.review .rt h3{font-size:17px}
+.review .rt small{color:var(--mut);display:block;font-size:13px}
+.verd{margin-left:auto;font:600 13px Inter;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.verd.ok{background:light-dark(#e3f7ea,#0c2a1a);color:var(--ok)}
+.verd.bad{background:light-dark(#fde8e9,#2e1014);color:var(--bad)}
+.cm{display:grid;gap:8px;padding:12px 14px}
+.cm div{display:flex;gap:10px;align-items:baseline;font-size:15px}
+.tag{flex:none;font:600 12px Inter;border-radius:4px;padding:2px 6px;min-width:86px;text-align:center}
+.t-error{background:light-dark(#fde8e9,#2e1014);color:var(--bad)}
+.t-ojo,.t-rendimiento{background:light-dark(#fff3dc,#2c2008);color:var(--warn)}
+.t-estilo,.t-mejora{background:var(--pale);color:var(--coT)}
+.t-bien,.t-real{background:light-dark(#e3f7ea,#0c2a1a);color:var(--ok)}
+.chat{display:grid;gap:10px;padding:0 14px 12px}
+.cmsg{font-size:15px;padding:10px 12px;border-radius:10px;background:var(--pale)}
+.cmsg.me{background:transparent;border:1px solid var(--line);justify-self:end;max-width:85%}
+.cmsg.ai{border-left:3px solid var(--coT)}
+.ask{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:var(--pale);flex-wrap:wrap}
+.ask input{flex:1 1 220px}
+.note{font-size:13px;color:var(--mut);padding:0 14px 10px}
+
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.lc{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);display:grid;gap:8px}
+.lc h3{font-size:18px}
+.lc .big{font:700 34px/1 "Space Grotesk"}
+.pb{height:8px;background:var(--pale);border-radius:4px;overflow:hidden}
+.pb i{display:block;height:100%;background:var(--co)}
+.lc small{color:var(--mut);font-size:13px}
+
+.tb{margin-bottom:10px;background:var(--card);border-radius:8px;border:1px solid var(--line)}
+.tb summary{cursor:pointer;padding:8px 10px;font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:6px;min-height:40px;align-items:center}
+.tb summary small{color:var(--mut);font-weight:400}
+.tb ul{list-style:none;margin:0;padding:0 10px 8px}
+.tb li{font-size:13px;display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px dashed var(--line)}
+.tb li button{min-height:28px;border:0;background:none;padding:0;font-family:"JetBrains Mono";font-size:13px;color:var(--coT);text-align:left}
+.tb li span{color:var(--mut)}
+.tb .q{margin:0 10px 10px;min-height:34px;font-size:13px;width:calc(100% - 20px)}
+
+.ov{position:fixed;inset:0;background:rgba(5,8,20,.66);display:none;place-items:center;padding:16px;z-index:9}
+.ov.show{display:grid}
+.modal{background:var(--bg);border-radius:16px;max-width:580px;width:100%;max-height:92vh;overflow:auto}
+.modal .top{background:var(--co);color:#fff;padding:20px 22px}
+.modal .top h2{font-size:clamp(26px,4vw,38px)}
+.modal .top p{margin:8px 0 0;opacity:.9}
+.modal .bd{padding:18px 22px;display:grid;gap:14px}
+.modal h3{font-size:18px;margin-top:6px}
+.modal .help{font-size:14px;color:var(--mut);margin:0}
+label{font-weight:600;font-size:14px;display:grid;gap:6px}
+label.row{display:flex;align-items:center;gap:10px;font-weight:500}
+label.row input{min-height:22px;width:22px}
+input,select,textarea.in{border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 10px;font-size:16px;background:var(--card)}
+.ulist{display:grid;gap:6px}
+.ulist button{text-align:left;display:flex;justify-content:space-between;gap:10px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ok);color:light-dark(#fff,#04140d);padding:12px 18px;border-radius:12px;font-weight:600;display:none;z-index:10}
+.toast.show{display:block}
+.loading{padding:40px 20px;text-align:center;color:var(--mut)}
+@media(max-width:1100px){.app{grid-template-columns:250px minmax(0,1fr)}#schema{grid-column:1/-1;position:static;max-height:none;border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}#schema h2{grid-column:1/-1}.tb{margin:0}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}nav{position:static;max-height:60vh;border-right:0;border-bottom:1px solid var(--line)}header .co{display:none}.xpbar{width:80px}.cm div{flex-direction:column;gap:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>SQL Quest</h1>
+  <span class="co">Nexo Market · programa de entrenamiento del equipo de datos</span>
+  <span class="sp"></span>
+  <div class="chip" id="chip" hidden>
+    <div><b id="uname"></b><small id="urank"></small><div class="xpbar"><i id="uxp"></i></div></div>
+    <button id="bprof" type="button">Perfil</button>
+  </div>
+</header>
+
+<div class="app">
+  <nav id="nav" aria-label="Retos"><div class="loading">Cargando…</div></nav>
+  <main id="main">
+    <div class="loading" id="boot">Cargando el motor SQL (SQLite en tu navegador)…</div>
+  </main>
+  <aside id="schema" aria-label="Esquema de la base de datos"></aside>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="modal">
+    <div class="top">
+      <h2 id="mtitle">Tu primer día en Nexo Market</h2>
+      <p>Nexo Market es una tienda en línea que vende en 6 países de Latinoamérica. Hoy entras al equipo de datos. Vas a pasar por 3 niveles (Junior, Semi-senior y Senior) resolviendo lo que te pidan tus compañeros, con un senior que revisa cada consulta.</p>
+    </div>
+    <div class="bd">
+      <div id="pnew" style="display:grid;gap:14px">
+        <label for="pname">¿Cómo te llamas?
+          <input id="pname" maxlength="40" autocomplete="off" placeholder="Tu nombre y apellido">
+        </label>
+        <label for="pgoal">¿A qué puesto apuntas?
+          <select id="pgoal">
+            <option value="de">Ingeniería de datos</option>
+            <option value="ds">Ciencia de datos</option>
+            <option value="da">Análisis de datos</option>
+          </select>
+        </label>
+        <button class="pri" id="pcreate" type="button">Crear perfil y empezar</button>
+      </div>
+      <div id="pusers"></div>
+      <h3>Entrenador IA (Gemini)</h3>
+      <p class="help">Opcional. Con tu propia API key de Google Gemini, el senior te hace code reviews y responde tus preguntas con IA. La key se guarda solo en este navegador. Sácala gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Solo funciona en la versión alojada en tu servidor; dentro de Claude se usa el feedback automático.</p>
+      <label for="gkey">API key de Gemini
+        <input id="gkey" type="password" autocomplete="off" placeholder="AIza…">
+      </label>
+      <label for="gmodel">Modelo
+        <input id="gmodel" autocomplete="off" placeholder="gemini-2.5-flash">
+      </label>
+      <label class="row" for="gauto"><input type="checkbox" id="gauto"> Pedir review a la IA automáticamente al ejecutar un reto</label>
+      <button id="gsave" type="button">Guardar ajustes de IA</button>
+      <details>
+        <summary>Importar progreso desde otro navegador</summary>
+        <label for="pimport" style="margin-top:8px">Pega tu código de progreso
+          <textarea class="in" id="pimport" rows="3"></textarea>
+        </label>
+        <button id="pimp" type="button" style="margin-top:8px">Importar</button>
+      </details>
+      <div id="pprog"></div>
+      <button id="pclose" type="button" hidden>Cerrar</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const plain=h=>String(h).replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+
+/* ---------- Personas ---------- */
+const P={
+  lucia:{n:'Lucía Fernández',r:'Líder de Datos',c:'#1240e0'},
+  marcos:{n:'Marcos Peña',r:'Gerente Comercial',c:'#c2410c'},
+  sofia:{n:'Sofía Navarro',r:'Gerente de Operaciones',c:'#0f766e'},
+  andrea:{n:'Andrea Molina',r:'Directora de Finanzas',c:'#7e22ce'},
+  diego:{n:'Diego Herrera',r:'Data Engineer Sr',c:'#0e7490'},
+  valeria:{n:'Valeria Ruiz',r:'Data Scientist Sr',c:'#be185d'},
+  tomas:{n:'Tomás Ibarra',r:'Director Comercial',c:'#b45309'},
+  elena:{n:'Elena Paredes',r:'CEO',c:'#111827'},
+  rosa:{n:'Rosa Delgado',r:'Coordinadora de Logística',c:'#4d7c0f'},
+  camila:{n:'Camila Torres',r:'Product Manager',c:'#9333ea'}
+};
+const GOALS={de:'Ingeniero/a de Datos Jr',ds:'Científico/a de Datos Jr',da:'Analista de Datos Jr'};
+const RANKS=[[0,'Becario/a'],[120,'Analista Jr'],[330,'Analista'],[650,'Analista Sr'],[1000,'Semi-senior'],[1500,'Senior'],[2100,'Líder técnico']];
+const LEVELS={1:{t:'Nivel 1 · Junior',mentor:'lucia'},2:{t:'Nivel 2 · Semi-senior',mentor:'diego'},3:{t:'Nivel 3 · Senior',mentor:'valeria'}};
+
+/* ---------- Días (en orden) ---------- */
+const DAYS=[
+ {id:1,lv:1,xp:15,t:'Conoce la casa',who:'lucia',intro:'Primero, orientarte: qué tablas hay, qué contienen y cómo filtrar. Herramientas: <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>, <code>DISTINCT</code>, <code>ORDER BY</code>, <code>LIMIT</code>, <code>COUNT(*)</code>.'},
+ {id:2,lv:1,xp:15,t:'Preguntas del negocio',who:'andrea',intro:'Las áreas quieren números. Toca resumir: <code>SUM</code>, <code>AVG</code>, <code>COUNT</code>, <code>GROUP BY</code>, <code>HAVING</code> y fechas con <code>strftime(\'%Y-%m\', fecha)</code>. Regla de la casa: <b>venta válida = pedido con estado distinto de \'cancelado\'</b>.'},
+ {id:7,lv:1,xp:15,t:'Texto y fechas',who:'rosa',intro:'Logística y Marketing viven de textos y fechas. Herramientas: <code>LIKE</code>, <code>SUBSTR</code>, <code>UPPER</code>, <code>TRIM</code>, <code>julianday()</code> para restar fechas y <code>strftime(\'%w\', fecha)</code> para el día de la semana. Nueva tabla: <code>envios</code>.'},
+ {id:3,lv:1,xp:15,t:'Uniendo tablas',who:'marcos',intro:'Los datos viven repartidos en varias tablas. Aprende a unirlas: <code>JOIN … ON</code>, <code>LEFT JOIN</code> para encontrar lo que falta y el <i>self join</i> para jerarquías.'},
+ {id:8,lv:1,xp:25,ev:1,t:'Evaluación del periodo de prueba',who:'lucia',intro:'Fin de tu primer mes. Lucía te deja dos encargos que combinan todo el nivel Junior. Si los resuelves, pasas a Semi-senior.'},
+ {id:4,lv:2,xp:30,t:'Calidad de datos',who:'diego',intro:'El trabajo diario de un ingeniero de datos: encontrar nulos, duplicados, valores inconsistentes y registros huérfanos, y dejar una tabla limpia. Herramientas: <code>IS NULL</code>, <code>TRIM</code>, <code>LOWER</code>, <code>CASE</code>, <code>CREATE TABLE … AS</code>, <code>ROW_NUMBER()</code>.'},
+ {id:9,lv:2,xp:30,t:'Subconsultas y conjuntos',who:'marcos',intro:'Preguntas del tipo "los que sí pero no": <code>EXCEPT</code>, <code>INTERSECT</code>, <code>UNION ALL</code>, subconsultas correlacionadas y <code>EXISTS</code>.'},
+ {id:10,lv:2,xp:30,t:'Modelado y DML',who:'diego',intro:'Ya no solo lees: modificas. <code>CREATE TABLE</code> con restricciones, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, vistas y transacciones (<code>BEGIN</code> / <code>COMMIT</code>). Cada ejecución usa una copia limpia, así que equivócate sin miedo.'},
+ {id:11,lv:2,xp:30,t:'Pipelines ETL',who:'diego',intro:'Llega una carga nueva de clientes a la tabla de staging <code>stg_clientes_nuevos</code>. Vas a perfilarla, detectar nuevos, cargar de forma incremental, hacer <i>upsert</i> (<code>INSERT … ON CONFLICT</code>) sobre <code>dim_clientes</code> y deduplicar sin romper la integridad.'},
+ {id:12,lv:2,xp:45,ev:1,t:'Evaluación semestral',who:'diego',intro:'Revisión de desempeño de medio año. Diego te pide una conciliación de pagos y un reporte de calidad. Si los resuelves, pasas a Senior.'},
+ {id:5,lv:3,xp:50,t:'Analítica avanzada',who:'valeria',intro:'Lo que separa a un junior de un perfil fuerte: <code>WITH</code> (CTE), funciones de ventana como <code>RANK()</code>, <code>LAG()</code> y <code>SUM() OVER</code>, y subconsultas correlacionadas para cohortes.'},
+ {id:13,lv:3,xp:50,t:'Producto y embudo',who:'camila',intro:'Analítica de producto con la tabla <code>eventos_web</code> (sesiones de sep–nov 2026): sesiones, embudo de conversión, carritos abandonados y tiempos. Clave: <code>COUNT(DISTINCT …)</code> y <code>CASE</code> dentro de agregados.'},
+ {id:14,lv:3,xp:50,t:'Ventanas avanzadas y recursión',who:'valeria',intro:'<code>NTILE</code> para segmentar, medias móviles con <code>ROWS BETWEEN</code>, el clásico <i>gaps and islands</i> para rachas y <code>WITH RECURSIVE</code> para jerarquías y calendarios.'},
+ {id:15,lv:3,xp:50,t:'Rendimiento y entrevistas',who:'lucia',intro:'Índices, consultas que aprovechan índices (<i>sargables</i>) y las preguntas que más aparecen en entrevistas técnicas de SQL.'},
+ {id:6,lv:3,xp:60,t:'Incidente en producción',who:'tomas',intro:'Un dashboard muestra cifras equivocadas y dirección espera respuesta hoy. Diagnostica el error (multiplicación de filas por un JOIN), corrígelo y entrega el reporte final.'}
+];
+const DAYEND={
+ 1:'Buen primer día. Ya sabes moverte por la base: mañana Finanzas y Comercial te van a pedir números.',
+ 2:'Las áreas están contentas. Ahora Logística necesita ayuda con textos y fechas.',
+ 7:'Rosa ya tiene su reporte de SLA. Siguiente paso: unir tablas, que es la mitad del trabajo real.',
+ 3:'Ya manejas JOINs. Te toca la evaluación del periodo de prueba.',
+ 8:'Pasaste el periodo de prueba. Bienvenido al nivel Semi-senior: Diego te va a enseñar la parte de ingeniería.',
+ 4:'Auditoría hecha y tabla limpia lista. Eso es exactamente lo que hace un ingeniero de datos.',
+ 9:'Subconsultas y conjuntos dominados. Ahora vas a modificar datos, con cuidado.',
+ 10:'Sabes cambiar datos con seguridad. Siguiente: un pipeline ETL completo.',
+ 11:'Hiciste un pipeline incremental con upsert y deduplicación. Esto ya es trabajo de semi-senior de verdad.',
+ 12:'Evaluación semestral aprobada. Subes a nivel Senior: Valeria te lleva a analítica avanzada.',
+ 5:'CTEs, funciones de ventana y cohortes: ese es el nivel que piden en entrevistas técnicas.',
+ 13:'Camila ya tiene su embudo. Hablas el idioma de producto.',
+ 14:'NTILE, medias móviles, rachas y recursión. Poca gente domina esto.',
+ 15:'Índices, consultas sargables y preguntas de entrevista. Estás listo para el examen de fuego.',
+ 6:'Resolviste un incidente real y entregaste a dirección. Terminaste el programa completo.'
+};
+
+/* ---------- Retos ---------- */
+const CH=[
+/* Día 1 */
+ {id:'c1',d:1,from:'lucia',t:'Reconoce el terreno',msg:`¡Hola {n}! Qué bueno tenerte en el equipo. Ya tienes acceso a la réplica de solo lectura de nuestra base. Antes de nada, haz inventario: ¿qué tablas existen?`,task:`Lista el nombre de todas las tablas de la base de datos.`,cols:'name',hints:[`SQLite guarda su catálogo en una tabla especial llamada <code>sqlite_master</code>.`,`Filtra con <code>WHERE type = 'table'</code> y selecciona solo la columna <code>name</code>.`],sol:`SELECT name
+FROM sqlite_master
+WHERE type = 'table';`,tip:`Siempre que llegues a una base nueva, empieza por el catálogo. En PostgreSQL o Snowflake se usa <code>information_schema.tables</code>; la idea es la misma.`},
+ {id:'c2',d:1,from:'lucia',t:'Encuéntrate en el sistema',star:1,msg:`Recursos Humanos ya te dio de alta esta mañana. Comprueba que tu registro está bien en la tabla de empleados; si algo está mal, avísame.`,task:`Devuelve tu fila completa (todas las columnas) de la tabla empleados.`,cols:'todas las columnas de empleados',hints:[`<code>SELECT *</code> trae todas las columnas.`,`Filtra por tu nombre (<code>WHERE nombre = '…'</code>) o por tu fecha de ingreso.`],sol:`SELECT *
+FROM empleados
+WHERE id = 20;`,tip:`<code>SELECT *</code> está bien para explorar a mano. En consultas que se guardan (reportes, pipelines) nombra siempre las columnas.`},
+ {id:'c3',d:1,from:'lucia',t:'El tamaño del negocio',msg:`En la junta de las 10 me van a preguntar cuántos clientes tenemos registrados. ¿Me pasas el número?`,task:`Cuenta cuántas filas tiene la tabla clientes.`,cols:'1 columna con el total',hints:[`La función <code>COUNT(*)</code> cuenta filas.`],sol:`SELECT COUNT(*) AS total_clientes
+FROM clientes;`,tip:`Ojo: "filas en clientes" no es lo mismo que "clientes reales". Esta tabla tiene duplicados; lo descubrirás en Calidad de datos. Cuando des un número a dirección, aclara qué estás contando.`},
+ {id:'c29',d:1,from:'sofia',t:'Estados de pedido',msg:`Hola, soy Sofía, de Operaciones. Estoy armando el tablero de operaciones. ¿Qué estados puede tener un pedido? Quiero la lista sin repetidos.`,task:`Valores distintos de la columna estado en pedidos.`,cols:'estado',hints:[`<code>SELECT DISTINCT columna FROM tabla</code> elimina repetidos.`],sol:`SELECT DISTINCT estado
+FROM pedidos;`,tip:`DISTINCT es tu primera herramienta de perfilado: antes de filtrar por un valor, mira qué valores existen de verdad. Te ahorras bugs del tipo 'Cancelado' frente a 'cancelado'.`},
+ {id:'c4',d:1,from:'marcos',t:'Productos premium',msg:`Hola, soy Marcos, de Comercial. Vamos a lanzar una campaña de productos premium y necesito la lista de los que cuestan más de 500 USD, del más caro al más barato.`,task:`Productos con precio mayor a 500, ordenados por precio de mayor a menor.`,cols:'nombre, precio',ord:1,hints:[`Usa <code>WHERE precio &gt; 500</code>.`,`<code>ORDER BY precio DESC</code> ordena de mayor a menor.`],sol:`SELECT nombre, precio
+FROM productos
+WHERE precio > 500
+ORDER BY precio DESC;`,tip:`Pregunta siempre si "más de 500" incluye el 500. En negocio la frontera importa, y el que pide casi nunca lo especifica.`},
+ {id:'c5',d:1,from:'sofia',t:'Cancelaciones de octubre',msg:`Tuvimos varias quejas por cancelaciones en octubre de 2026. ¿Me pasas los pedidos cancelados de ese mes para revisarlos uno por uno?`,task:`Pedidos con estado 'cancelado' cuya fecha esté en octubre de 2026.`,cols:'id, cliente_id, fecha, total',hints:[`Las fechas están guardadas como texto 'AAAA-MM-DD', así que se pueden comparar como texto.`,`Combina condiciones: <code>estado = 'cancelado' AND fecha BETWEEN '2026-10-01' AND '2026-10-31'</code>.`],sol:`SELECT id, cliente_id, fecha, total
+FROM pedidos
+WHERE estado = 'cancelado'
+  AND fecha BETWEEN '2026-10-01' AND '2026-10-31';`,tip:`Cuidado con BETWEEN en columnas con hora (timestamp): '2026-10-31' no incluye '2026-10-31 15:00'. El patrón seguro es <code>fecha &gt;= '2026-10-01' AND fecha &lt; '2026-11-01'</code>.`},
+/* Día 2 */
+ {id:'c6',d:2,from:'andrea',t:'Ventas del año',msg:`Hola {n}, soy Andrea, de Finanzas. Necesito el total vendido en 2026 hasta hoy. Recuerda la regla: venta válida es todo pedido que no esté cancelado.`,task:`Suma el total de los pedidos válidos con fecha de 2026.`,cols:'1 columna: ventas',hints:[`<code>SUM(total)</code> suma la columna.`,`Filtra <code>estado &lt;&gt; 'cancelado' AND fecha &gt;= '2026-01-01'</code>.`],sol:`SELECT ROUND(SUM(total), 2) AS ventas_2026
+FROM pedidos
+WHERE estado <> 'cancelado'
+  AND fecha >= '2026-01-01';`,tip:`En una empresa real, la definición de "venta" es un acuerdo de negocio (¿incluye pendientes? ¿devoluciones?). Documéntala junto al query; en equipos modernos vive en una capa semántica o en un modelo de dbt.`},
+ {id:'c7',d:2,from:'marcos',t:'Canales de venta',msg:`¿Qué canal nos trae más pedidos: web, app o tienda? Y de paso, ¿cuál es el ticket promedio de cada uno? Solo ventas válidas.`,task:`Por canal: número de pedidos válidos y ticket promedio (AVG del total).`,cols:'canal, pedidos, ticket_promedio',hints:[`Agrupa con <code>GROUP BY canal</code>.`,`En el SELECT van <code>canal, COUNT(*), AVG(total)</code>.`],sol:`SELECT canal,
+       COUNT(*) AS pedidos,
+       ROUND(AVG(total), 2) AS ticket_promedio
+FROM pedidos
+WHERE estado <> 'cancelado'
+GROUP BY canal
+ORDER BY pedidos DESC;`,tip:`El promedio engaña cuando hay valores extremos (una laptop de 1,299 sube el ticket). Si Marcos va a tomar decisiones, ofrécele también la mediana.`},
+ {id:'c8',d:2,from:'andrea',t:'Ventas mes a mes',msg:`Para el cierre necesito las ventas válidas de cada mes de 2026, en orden cronológico.`,task:`Ventas válidas de 2026 agrupadas por mes (formato AAAA-MM), ordenadas por mes.`,cols:'mes, ventas',ord:1,hints:[`<code>strftime('%Y-%m', fecha)</code> convierte '2026-03-14' en '2026-03'.`,`Agrupa y ordena por esa expresión (puedes usar su alias).`],sol:`SELECT strftime('%Y-%m', fecha) AS mes,
+       ROUND(SUM(total), 2) AS ventas
+FROM pedidos
+WHERE estado <> 'cancelado'
+  AND fecha >= '2026-01-01'
+GROUP BY mes
+ORDER BY mes;`,tip:`Noviembre de 2026 todavía no cierra del todo (hay pedidos pendientes). Al presentar series temporales, marca el último periodo como parcial o alguien sacará conclusiones equivocadas.`},
+ {id:'c9',d:2,from:'marcos',t:'Clientes frecuentes',msg:`Queremos premiar a los clientes más fieles: los que tienen 10 o más pedidos válidos. Pásame su id y cuántos pedidos llevan.`,task:`Clientes con 10 o más pedidos válidos.`,cols:'cliente_id, pedidos',hints:[`<code>WHERE</code> filtra filas <b>antes</b> de agrupar; <code>HAVING</code> filtra grupos <b>después</b>.`,`<code>GROUP BY cliente_id HAVING COUNT(*) &gt;= 10</code>.`],sol:`SELECT cliente_id, COUNT(*) AS pedidos
+FROM pedidos
+WHERE estado <> 'cancelado'
+GROUP BY cliente_id
+HAVING COUNT(*) >= 10;`,tip:`WHERE frente a HAVING es pregunta fija de entrevista. Respuesta corta: WHERE filtra filas antes de agrupar, HAVING filtra grupos después.`},
+ {id:'c30',d:2,from:'andrea',t:'Métodos de pago',msg:`¿Cómo nos pagan los clientes? Por método de pago: número de pagos y monto total cobrado, del método que más dinero mueve al que menos.`,task:`Por método: número de pagos y suma del monto, ordenado por monto total descendente.`,cols:'metodo, pagos, monto_total',ord:1,hints:[`Todo está en la tabla <code>pagos</code>.`,`<code>GROUP BY metodo ORDER BY SUM(monto) DESC</code>.`],sol:`SELECT metodo,
+       COUNT(*) AS pagos,
+       ROUND(SUM(monto), 2) AS monto_total
+FROM pagos
+GROUP BY metodo
+ORDER BY monto_total DESC;`,tip:`Finanzas suele cruzar esto con las comisiones de cada pasarela. Un mismo número puede contar dos historias: más pagos con tarjeta no siempre significa más dinero con tarjeta.`},
+/* Día 7: texto y fechas */
+ {id:'c31',d:7,from:'rosa',t:'Tiempo de entrega',msg:`Hola {n}, soy Rosa, de Logística. Trabajamos con tres paqueterías y quiero saber cuál entrega más rápido. Para los envíos ya entregados, ¿cuántos días tardan en promedio desde que sale el paquete?`,task:`Por transportista: número de envíos entregados y días promedio entre fecha_envio y fecha_entrega.`,cols:'transportista, envios, dias_promedio',hints:[`<code>julianday(fecha_entrega) - julianday(fecha_envio)</code> da la diferencia en días.`,`Excluye los no entregados: <code>WHERE fecha_entrega IS NOT NULL</code>.`],sol:`SELECT transportista,
+       COUNT(*) AS envios,
+       ROUND(AVG(julianday(fecha_entrega) - julianday(fecha_envio)), 2) AS dias_promedio
+FROM envios
+WHERE fecha_entrega IS NOT NULL
+GROUP BY transportista;`,tip:`Cada motor resta fechas distinto: <code>DATEDIFF</code> en SQL Server, BigQuery y Snowflake; resta directa en PostgreSQL; <code>julianday</code> en SQLite. Aprende el concepto, no la función.`},
+ {id:'c32',d:7,from:'rosa',t:'Envíos fuera de SLA',msg:`Nuestra promesa es entregar en máximo 5 días. Por paquetería: cuántos envíos entregados hay, cuántos tardaron más de 5 días y qué porcentaje representan. Con esto voy a renegociar contratos.`,task:`Por transportista: entregados, retrasados (más de 5 días) y pct_retraso (2 decimales).`,cols:'transportista, entregados, retrasados, pct_retraso',hints:[`En SQLite una comparación vale 1 o 0, así que <code>SUM(dias &gt; 5)</code> cuenta los retrasados. También sirve <code>SUM(CASE WHEN … THEN 1 ELSE 0 END)</code>.`,`Multiplica por <code>100.0</code> (no 100) para evitar la división entera.`],sol:`SELECT transportista,
+       COUNT(*) AS entregados,
+       SUM(julianday(fecha_entrega) - julianday(fecha_envio) > 5) AS retrasados,
+       ROUND(SUM(julianday(fecha_entrega) - julianday(fecha_envio) > 5) * 100.0 / COUNT(*), 2) AS pct_retraso
+FROM envios
+WHERE fecha_entrega IS NOT NULL
+GROUP BY transportista;`,tip:`El patrón <code>SUM(CASE WHEN condición THEN 1 ELSE 0 END)</code> funciona en cualquier motor y es de lo más usado en reportes. Apréndetelo de memoria.`},
+ {id:'c33',d:7,from:'rosa',t:'Códigos de rastreo',msg:`Los códigos de rastreo empiezan con el prefijo de la paquetería (RX, LS, EV), pero algunos llegaron en minúsculas desde la integración. Cuenta los envíos por prefijo ya normalizado en mayúsculas.`,task:`Número de envíos por prefijo (las 2 primeras letras de codigo_rastreo, en mayúsculas).`,cols:'prefijo, envios',hints:[`<code>SUBSTR(texto, 1, 2)</code> extrae los 2 primeros caracteres.`,`Envuélvelo en <code>UPPER(…)</code> y agrupa por esa expresión.`],sol:`SELECT UPPER(SUBSTR(codigo_rastreo, 1, 2)) AS prefijo,
+       COUNT(*) AS envios
+FROM envios
+GROUP BY prefijo;`,tip:`Normalizar texto (mayúsculas, espacios, acentos) es tarea diaria en ingeniería de datos. Lo ideal es hacerlo una sola vez en la capa de staging, no en cada reporte.`},
+ {id:'c34',d:7,from:'marcos',t:'Clientes con Gmail',msg:`Estamos negociando una alianza con un proveedor de correo. ¿Cuántos registros de clientes tienen email de gmail.com? Ojo, que la columna email no está muy limpia.`,task:`Número de filas de clientes cuyo email termina en @gmail.com (ignorando mayúsculas y espacios).`,cols:'1 columna con el total',hints:[`<code>LIKE '%@gmail.com'</code> busca textos que terminan así.`,`Hay emails con espacios al final y en mayúsculas: compara contra <code>LOWER(TRIM(email))</code>.`],sol:`SELECT COUNT(*) AS clientes_gmail
+FROM clientes
+WHERE LOWER(TRIM(email)) LIKE '%@gmail.com';`,tip:`En SQLite y MySQL, LIKE no distingue mayúsculas en ASCII; en PostgreSQL sí (ahí se usa ILIKE). No dependas del motor: normaliza tú.`},
+ {id:'c35',d:7,from:'marcos',t:'El mejor día de la semana',msg:`¿Qué día de la semana vendemos más? Quiero programar las campañas de email ese día. Pedidos válidos por día de la semana.`,task:`Número de pedidos válidos por día de la semana (0 = domingo … 6 = sábado).`,cols:'dia_semana, pedidos',hints:[`<code>strftime('%w', fecha)</code> devuelve el día de la semana: '0' es domingo.`],sol:`SELECT strftime('%w', fecha) AS dia_semana,
+       COUNT(*) AS pedidos
+FROM pedidos
+WHERE estado <> 'cancelado'
+GROUP BY dia_semana;`,tip:`Si las diferencias entre días son pequeñas, díselo a Marcos. Parte del trabajo es evitar que se tomen decisiones sobre ruido.`},
+/* Día 3 */
+ {id:'c10',d:3,from:'marcos',t:'Top 10 clientes VIP',msg:`Ahora la campaña VIP: los 10 clientes que más dinero han gastado en ventas válidas, con nombre y email para que el equipo los contacte.`,task:`Los 10 clientes con mayor gasto total, de mayor a menor.`,cols:'nombre, email, total_gastado',ord:1,hints:[`Une <code>clientes</code> con <code>pedidos</code> usando <code>ON pedidos.cliente_id = clientes.id</code>.`,`Agrupa por cliente, ordena por la suma descendente y usa <code>LIMIT 10</code>.`],sol:`SELECT c.nombre, c.email,
+       ROUND(SUM(p.total), 2) AS total_gastado
+FROM clientes c
+JOIN pedidos p ON p.cliente_id = c.id
+WHERE p.estado <> 'cancelado'
+GROUP BY c.id
+ORDER BY total_gastado DESC
+LIMIT 10;`,tip:`Agrupa por la llave (<code>c.id</code>), no por el nombre: dos clientes pueden llamarse igual. Es un bug silencioso muy común.`},
+ {id:'c11',d:3,from:'andrea',t:'Ingresos por categoría',msg:`¿Qué categorías generan más ingresos en 2026? Calcúlalo desde el detalle de pedidos (cantidad × precio_unitario), que es la fuente más confiable.`,task:`Por categoría, unidades vendidas e ingresos de pedidos válidos de 2026, ordenado por ingresos de mayor a menor.`,cols:'categoria, unidades, ingresos',ord:1,hints:[`Necesitas 4 tablas: detalle_pedido → pedidos (fecha, estado) → productos → categorias.`,`Ingresos: <code>SUM(d.cantidad * d.precio_unitario)</code>.`],sol:`SELECT c.nombre AS categoria,
+       SUM(d.cantidad) AS unidades,
+       ROUND(SUM(d.cantidad * d.precio_unitario), 2) AS ingresos
+FROM detalle_pedido d
+JOIN pedidos p     ON p.id = d.pedido_id
+JOIN productos pr  ON pr.id = d.producto_id
+JOIN categorias c  ON c.id = pr.categoria_id
+WHERE p.estado <> 'cancelado'
+  AND p.fecha >= '2026-01-01'
+GROUP BY c.nombre
+ORDER BY ingresos DESC;`,tip:`Esto es un modelo estrella en miniatura: detalle_pedido es la tabla de hechos y productos y categorias son dimensiones. En un data warehouse todo se organiza así.`},
+ {id:'c12',d:3,from:'sofia',t:'Inventario dormido',msg:`Hay productos en catálogo que jamás han aparecido en un pedido y nos ocupan espacio en bodega. ¿Cuáles son?`,task:`Productos que no aparecen en ninguna línea de detalle_pedido.`,cols:'id, nombre',hints:[`Un <code>LEFT JOIN</code> conserva los productos aunque no tengan pedidos; sus columnas del detalle quedan en NULL.`,`Filtra con <code>WHERE d.id IS NULL</code> (o usa <code>NOT EXISTS</code>).`],sol:`SELECT pr.id, pr.nombre
+FROM productos pr
+LEFT JOIN detalle_pedido d ON d.producto_id = pr.id
+WHERE d.id IS NULL;`,tip:`El patrón LEFT JOIN … IS NULL (anti-join) es de los más útiles que existen: clientes sin compras, pedidos sin pago, productos sin ventas…`},
+ {id:'c13',d:3,from:'lucia',t:'Organigrama',msg:`Recursos Humanos quiere validar el organigrama: cada empleado con el nombre de su jefe directo. Ojo, incluye también a quien no tiene jefe.`,task:`Cada empleado junto al nombre de su jefe (NULL si no tiene).`,cols:'empleado, jefe',hints:[`Es un <i>self join</i>: une <code>empleados</code> consigo misma usando dos alias.`,`<code>empleados e LEFT JOIN empleados j ON j.id = e.jefe_id</code>.`],sol:`SELECT e.nombre AS empleado, j.nombre AS jefe
+FROM empleados e
+LEFT JOIN empleados j ON j.id = e.jefe_id;`,tip:`Si usas JOIN normal, la CEO desaparece del resultado. Antes de entregar, pregúntate siempre: ¿qué filas pierde mi JOIN?`},
+ {id:'c36',d:3,from:'sofia',t:'Productos más devueltos',msg:`Calidad quiere revisar los productos con más devoluciones. Dame todos los productos que tengan al menos una devolución, con cuántas tienen.`,task:`Productos con su número de devoluciones, ordenados por devoluciones (desc) y luego por nombre (asc).`,cols:'producto, devoluciones',ord:1,hints:[`Une <code>devoluciones</code> con <code>productos</code> por producto_id.`,`<code>ORDER BY devoluciones DESC, producto ASC</code> desempata.`],sol:`SELECT pr.nombre AS producto, COUNT(*) AS devoluciones
+FROM devoluciones dv
+JOIN productos pr ON pr.id = dv.producto_id
+GROUP BY pr.id
+ORDER BY devoluciones DESC, producto ASC;`,tip:`El número absoluto favorece a los productos que más se venden. El siguiente paso lógico es la tasa (devoluciones ÷ vendidos); lo harás en Analítica avanzada.`},
+/* Día 8: evaluación 1 */
+ {id:'c37',d:8,from:'lucia',t:'Reporte por país',msg:`Primer encargo de tu evaluación. Dirección quiere ver noviembre de 2026 por país: pedidos válidos y ventas, del país que más vende al que menos. Usa el país del cliente.`,task:`Por país del cliente: pedidos válidos y ventas de noviembre de 2026, ordenado por ventas descendente.`,cols:'pais, pedidos, ventas',ord:1,hints:[`El país está en <code>clientes.pais</code>.`],sol:`SELECT c.pais,
+       COUNT(*) AS pedidos,
+       ROUND(SUM(p.total), 2) AS ventas
+FROM pedidos p
+JOIN clientes c ON c.id = p.cliente_id
+WHERE p.estado <> 'cancelado'
+  AND p.fecha >= '2026-11-01' AND p.fecha < '2026-12-01'
+GROUP BY c.pais
+ORDER BY ventas DESC;`,tip:`Usar el rango <code>&gt;= inicio AND &lt; inicio del mes siguiente</code> es el estándar profesional para filtrar meses.`},
+ {id:'c38',d:8,from:'lucia',t:'Vendedor del mes',msg:`Segundo encargo. Ventas quiere premiar al vendedor de tienda de octubre de 2026. Por vendedor (su nombre): pedidos válidos en tienda y ventas, de mayor a menor.`,task:`Por vendedor (nombre del empleado): pedidos válidos y ventas de octubre de 2026 en el canal tienda, ordenado por ventas descendente.`,cols:'vendedor, pedidos, ventas',ord:1,hints:[`<code>pedidos.vendedor_id</code> apunta a <code>empleados.id</code>.`],sol:`SELECT e.nombre AS vendedor,
+       COUNT(*) AS pedidos,
+       ROUND(SUM(p.total), 2) AS ventas
+FROM pedidos p
+JOIN empleados e ON e.id = p.vendedor_id
+WHERE p.canal = 'tienda'
+  AND p.estado <> 'cancelado'
+  AND p.fecha >= '2026-10-01' AND p.fecha < '2026-11-01'
+GROUP BY e.id
+ORDER BY ventas DESC;`,tip:`Los incentivos se pagan con estos números. Cuando un query afecta dinero de personas, pide a alguien más que lo revise antes de enviarlo.`},
+/* Día 4: calidad */
+ {id:'c14',d:4,from:'diego',t:'Emails vacíos',msg:`Hola {n}, soy Diego. Vamos a construir el pipeline que carga clientes al data warehouse, pero antes se audita. Primera pregunta: ¿cuántos clientes no tienen email? Cuenta NULL y también cadenas vacías.`,task:`Número de clientes cuyo email es NULL o está vacío.`,cols:'1 columna con el total',hints:[`<code>email = NULL</code> nunca es verdadero: usa <code>email IS NULL</code>.`,`Para vacíos o solo espacios: <code>TRIM(email) = ''</code>.`],sol:`SELECT COUNT(*) AS sin_email
+FROM clientes
+WHERE email IS NULL OR TRIM(email) = '';`,tip:`NULL significa "desconocido", no "vacío". Cualquier comparación con NULL da NULL, por eso existe IS NULL. Es la causa número uno de filas que desaparecen sin aviso.`},
+ {id:'c15',d:4,from:'diego',t:'Clientes duplicados',msg:`Sospecho que la migración del sistema viejo duplicó clientes con el mismo email escrito distinto (mayúsculas, espacios). Encuentra los emails repetidos.`,task:`Emails que aparecen más de una vez, normalizados a minúsculas y sin espacios, con cuántas veces aparecen.`,cols:'email, veces',hints:[`Normaliza con <code>LOWER(TRIM(email))</code> y agrupa por esa expresión.`,`Excluye NULL y vacíos, y quédate con <code>HAVING COUNT(*) &gt; 1</code>.`],sol:`SELECT LOWER(TRIM(email)) AS email, COUNT(*) AS veces
+FROM clientes
+WHERE email IS NOT NULL AND TRIM(email) <> ''
+GROUP BY LOWER(TRIM(email))
+HAVING COUNT(*) > 1;`,tip:`En herramientas como dbt esto se convierte en un test automático (<code>unique</code>) que corre en cada carga. El objetivo es detectarlo antes de que llegue al dashboard.`},
+ {id:'c16',d:4,from:'diego',t:'Ciudades desordenadas',msg:`Marketing segmenta por ciudad, pero la columna viene sucia: 'CDMX', 'Bogota' sin tilde, espacios de más… Necesito el conteo de clientes por ciudad ya normalizada a su nombre oficial.`,task:`Clientes por ciudad normalizada (Ciudad de México, Bogotá, Monterrey, Medellín, etc., con su nombre oficial y tildes).`,cols:'ciudad, clientes',hints:[`Explora primero: <code>SELECT DISTINCT ciudad FROM clientes</code>.`,`Usa <code>CASE WHEN LOWER(TRIM(ciudad)) IN ('cdmx', …) THEN 'Ciudad de México' … ELSE TRIM(ciudad) END</code> y agrupa por esa expresión.`],sol:`SELECT CASE
+         WHEN LOWER(TRIM(ciudad)) IN ('cdmx','ciudad de mexico','ciudad de méxico') THEN 'Ciudad de México'
+         WHEN LOWER(TRIM(ciudad)) IN ('bogota','bogotá') THEN 'Bogotá'
+         WHEN LOWER(TRIM(ciudad)) IN ('medellin','medellín') THEN 'Medellín'
+         WHEN LOWER(TRIM(ciudad)) = 'monterrey' THEN 'Monterrey'
+         ELSE TRIM(ciudad)
+       END AS ciudad,
+       COUNT(*) AS clientes
+FROM clientes
+GROUP BY 1;`,tip:`Un CASE gigante no escala. En producción se crea una tabla de mapeo (variante → nombre oficial) y se hace JOIN; así Marketing puede mantenerla sin tocar código.`},
+ {id:'c17',d:4,from:'andrea',t:'Totales que no cuadran',msg:`Auditoría encontró que en algunos pedidos el campo total no coincide con la suma de sus líneas. ¿Me ayudas a identificarlos todos?`,task:`Pedidos cuyo total difiere en más de 0.01 de la suma de cantidad × precio_unitario de sus líneas.`,cols:'id, total, total_lineas',hints:[`Une pedidos con detalle_pedido y agrupa por pedido.`,`Compara en <code>HAVING ABS(p.total - SUM(d.cantidad * d.precio_unitario)) &gt; 0.01</code>.`],sol:`SELECT p.id, p.total,
+       ROUND(SUM(d.cantidad * d.precio_unitario), 2) AS total_lineas
+FROM pedidos p
+JOIN detalle_pedido d ON d.pedido_id = p.id
+GROUP BY p.id
+HAVING ABS(p.total - SUM(d.cantidad * d.precio_unitario)) > 0.01;`,tip:`Nunca compares decimales con = exacto: usa una tolerancia (ABS(a − b) &gt; 0.01). Los números de punto flotante no son exactos.`},
+ {id:'c18',d:4,from:'diego',t:'Pagos huérfanos',msg:`La pasarela de pagos nos manda registros que no siempre corresponden a un pedido existente. Esos rompen la integridad referencial del warehouse. Encuéntralos.`,task:`Pagos cuyo pedido_id no existe en la tabla pedidos.`,cols:'id, pedido_id, monto',hints:[`Mismo truco que el inventario dormido: <code>LEFT JOIN … WHERE p.id IS NULL</code>.`],sol:`SELECT pg.id, pg.pedido_id, pg.monto
+FROM pagos pg
+LEFT JOIN pedidos p ON p.id = pg.pedido_id
+WHERE p.id IS NULL;`,tip:`En dbt existe un test que hace exactamente esto: <code>relationships</code>. Si pasas a ingeniería de datos, vas a configurar decenas de ellos.`},
+ {id:'c19',d:4,from:'diego',t:'Tu primera tabla limpia',msg:`Ahora construye la tabla que cargará el pipeline: un registro por email (minúsculas y sin espacios), conservando el registro más antiguo de cada persona y sin clientes sin email. Llámala clientes_limpios.`,task:`Crea la tabla clientes_limpios con columnas id, nombre, email, ciudad. Se verifica con <code>SELECT id, email FROM clientes_limpios</code>.`,cols:'tabla clientes_limpios (id, nombre, email, ciudad)',verify:`SELECT id, email FROM clientes_limpios;`,hints:[`<code>CREATE TABLE clientes_limpios AS SELECT …</code> crea una tabla a partir de una consulta.`,`<code>ROW_NUMBER() OVER (PARTITION BY LOWER(TRIM(email)) ORDER BY fecha_registro)</code> numera los registros de cada email; quédate con el 1.`],sol:`CREATE TABLE clientes_limpios AS
+SELECT id, nombre, LOWER(TRIM(email)) AS email, ciudad
+FROM (
+  SELECT *, ROW_NUMBER() OVER (
+           PARTITION BY LOWER(TRIM(email))
+           ORDER BY fecha_registro, id) AS rn
+  FROM clientes
+  WHERE email IS NOT NULL AND TRIM(email) <> ''
+)
+WHERE rn = 1;`,tip:`ROW_NUMBER + PARTITION BY + filtrar rn = 1 es EL patrón de deduplicación. Lo vas a escribir cientos de veces en tu carrera. Agrega siempre un desempate (aquí, id) para que el resultado sea determinista.`},
+/* Día 9: subconsultas y conjuntos */
+ {id:'c39',d:9,from:'marcos',t:'Clientes que dejaron de comprar',msg:`Queremos una campaña de reactivación: clientes que compraron en 2025 pero no han comprado nada en 2026. Solo ventas válidas.`,task:`cliente_id de quienes tienen pedidos válidos en 2025 y ninguno en 2026.`,cols:'cliente_id',hints:[`Dos listas: clientes con compra en 2025 y clientes con compra en 2026.`,`<code>SELECT … 2025 EXCEPT SELECT … 2026</code> devuelve los que están en la primera y no en la segunda.`],sol:`SELECT cliente_id FROM pedidos
+WHERE estado <> 'cancelado' AND fecha < '2026-01-01'
+EXCEPT
+SELECT cliente_id FROM pedidos
+WHERE estado <> 'cancelado' AND fecha >= '2026-01-01';`,tip:`EXCEPT (MINUS en Oracle) elimina duplicados automáticamente. Es más claro que NOT IN y no tiene la trampa de los NULL.`},
+ {id:'c40',d:9,from:'marcos',t:'Clientes omnicanal',msg:`Los clientes que compran tanto en web como en tienda física valen oro. ¿Quiénes son? Solo ventas válidas.`,task:`cliente_id de quienes tienen pedidos válidos en el canal web y también en el canal tienda.`,cols:'cliente_id',hints:[`<code>INTERSECT</code> devuelve lo que está en ambas listas.`],sol:`SELECT cliente_id FROM pedidos WHERE estado <> 'cancelado' AND canal = 'web'
+INTERSECT
+SELECT cliente_id FROM pedidos WHERE estado <> 'cancelado' AND canal = 'tienda';`,tip:`Alternativa sin INTERSECT: <code>GROUP BY cliente_id HAVING COUNT(DISTINCT canal) …</code> con un filtro de canales. Conocer ambas te da flexibilidad en entrevistas.`},
+ {id:'c41',d:9,from:'andrea',t:'Caros para su categoría',msg:`Estoy revisando la estrategia de precios. Necesito los productos cuyo precio está por encima del promedio de su propia categoría.`,task:`Productos con precio mayor al precio promedio de su categoría.`,cols:'categoria, producto, precio',hints:[`Es una subconsulta correlacionada: el promedio se calcula para la categoría de cada fila.`,`<code>WHERE pr.precio &gt; (SELECT AVG(x.precio) FROM productos x WHERE x.categoria_id = pr.categoria_id)</code>.`],sol:`SELECT c.nombre AS categoria, pr.nombre AS producto, pr.precio
+FROM productos pr
+JOIN categorias c ON c.id = pr.categoria_id
+WHERE pr.precio > (
+  SELECT AVG(x.precio) FROM productos x
+  WHERE x.categoria_id = pr.categoria_id
+);`,tip:`Una subconsulta correlacionada se ejecuta conceptualmente una vez por fila. En tablas grandes se reescribe con una ventana: <code>AVG(precio) OVER (PARTITION BY categoria_id)</code>.`},
+ {id:'c42',d:9,from:'valeria',t:'Clientes en riesgo',msg:`Hola, soy Valeria, de Ciencia de Datos. Para un modelo de abandono necesito los clientes que llevan más de 180 días sin comprar, tomando como hoy el 2026-11-30.`,task:`Por cliente con ventas válidas: fecha de su última compra y días desde entonces hasta 2026-11-30; solo los que superan 180 días.`,cols:'cliente_id, ultima_compra, dias_sin_comprar',hints:[`<code>MAX(fecha)</code> por cliente da la última compra.`,`Días: <code>julianday('2026-11-30') - julianday(MAX(fecha))</code>, filtrado en HAVING.`],sol:`SELECT cliente_id,
+       MAX(fecha) AS ultima_compra,
+       CAST(julianday('2026-11-30') - julianday(MAX(fecha)) AS INTEGER) AS dias_sin_comprar
+FROM pedidos
+WHERE estado <> 'cancelado'
+GROUP BY cliente_id
+HAVING julianday('2026-11-30') - julianday(MAX(fecha)) > 180;`,tip:`La recencia es la R del modelo RFM (Recencia, Frecuencia, Monto), la segmentación de clientes más usada en retail.`},
+ {id:'c43',d:9,from:'andrea',t:'Flujo de caja',msg:`Para tesorería necesito una sola tabla con entradas y salidas de dinero de 2026 por mes: lo cobrado en pagos y lo devuelto por devoluciones (valorado a cantidad × precio_unitario de la línea devuelta).`,task:`Una fila por mes y tipo ('pago' o 'devolucion') con el monto, para 2026. Pagos por fecha_pago; devoluciones por su fecha.`,cols:'mes, tipo, monto',hints:[`Haz dos consultas agregadas con las mismas columnas y únelas con <code>UNION ALL</code>.`,`Para valorar devoluciones, une con detalle_pedido por pedido_id <b>y</b> producto_id.`],sol:`SELECT strftime('%Y-%m', fecha_pago) AS mes, 'pago' AS tipo, ROUND(SUM(monto), 2) AS monto
+FROM pagos
+WHERE fecha_pago >= '2026-01-01'
+GROUP BY mes
+UNION ALL
+SELECT strftime('%Y-%m', dv.fecha), 'devolucion', ROUND(SUM(d.cantidad * d.precio_unitario), 2)
+FROM devoluciones dv
+JOIN detalle_pedido d ON d.pedido_id = dv.pedido_id AND d.producto_id = dv.producto_id
+WHERE dv.fecha >= '2026-01-01'
+GROUP BY 1;`,tip:`UNION elimina duplicados (y es más lento); UNION ALL los conserva. En reportes financieros casi siempre quieres UNION ALL: dos movimientos iguales siguen siendo dos movimientos.`},
+/* Día 10: modelado y DML */
+ {id:'c44',d:10,from:'diego',t:'Tabla de metas',msg:`Comercial quiere guardar sus metas mensuales en la base. Crea la tabla metas_ventas con id (llave primaria), canal, mes y meta; las tres últimas obligatorias y la meta siempre positiva. Luego carga las metas de diciembre: web 150000, app 120000, tienda 60000.`,task:`Crea metas_ventas(id INTEGER PRIMARY KEY, canal, mes, meta) con NOT NULL en canal, mes y meta y un CHECK meta &gt; 0; inserta las 3 filas con mes '2026-12'.`,cols:'tabla metas_ventas',verify:`SELECT canal, mes, meta FROM metas_ventas
+UNION ALL
+SELECT 'columnas NOT NULL', COUNT(*), NULL FROM pragma_table_info('metas_ventas') WHERE "notnull" = 1;`,hints:[`<code>CREATE TABLE t (id INTEGER PRIMARY KEY, canal TEXT NOT NULL, …, meta REAL NOT NULL CHECK (meta &gt; 0));</code>`,`<code>INSERT INTO metas_ventas (canal, mes, meta) VALUES ('web','2026-12',150000), (…), (…);</code>`],sol:`CREATE TABLE metas_ventas (
+  id    INTEGER PRIMARY KEY,
+  canal TEXT NOT NULL,
+  mes   TEXT NOT NULL,
+  meta  REAL NOT NULL CHECK (meta > 0)
+);
+INSERT INTO metas_ventas (canal, mes, meta) VALUES
+  ('web',    '2026-12', 150000),
+  ('app',    '2026-12', 120000),
+  ('tienda', '2026-12',  60000);`,tip:`Las restricciones (NOT NULL, CHECK, UNIQUE) son documentación que la base hace cumplir. Un dato malo rechazado en la entrada cuesta mil veces menos que uno descubierto en un dashboard.`},
+ {id:'c45',d:10,from:'sofia',t:'Depurar el catálogo',msg:`Vamos a ocultar de la tienda los productos que no han tenido ninguna venta válida en 2026. Márcalos como inactivos (activo = 0).`,task:`UPDATE de productos: activo = 0 para los que no tienen líneas en pedidos válidos de 2026. Se verifica con <code>SELECT id FROM productos WHERE activo = 0</code>.`,cols:'cambio en productos.activo',verify:`SELECT id FROM productos WHERE activo = 0;`,hints:[`Primero escribe el SELECT que encuentra esos productos; cuando esté bien, conviértelo en UPDATE.`,`<code>UPDATE productos SET activo = 0 WHERE id NOT IN (SELECT d.producto_id FROM detalle_pedido d JOIN pedidos p … )</code>.`],sol:`UPDATE productos
+SET activo = 0
+WHERE id NOT IN (
+  SELECT d.producto_id
+  FROM detalle_pedido d
+  JOIN pedidos p ON p.id = d.pedido_id
+  WHERE p.estado <> 'cancelado' AND p.fecha >= '2026-01-01'
+);`,tip:`Regla de oro antes de un UPDATE o DELETE: ejecuta primero el SELECT con el mismo WHERE y cuenta las filas. Si el número te sorprende, detente.`},
+ {id:'c46',d:10,from:'diego',t:'Limpieza de huérfanos',msg:`Ya identificaste los pagos huérfanos. Finanzas confirmó que son pruebas de la pasarela: bórralos.`,task:`DELETE de los pagos cuyo pedido_id no existe en pedidos. Se verifica contando pagos totales y huérfanos restantes.`,cols:'cambio en pagos',verify:`SELECT COUNT(*) AS pagos, SUM(pedido_id NOT IN (SELECT id FROM pedidos)) AS huerfanos FROM pagos;`,hints:[`<code>DELETE FROM pagos WHERE pedido_id NOT IN (SELECT id FROM pedidos);</code>`],sol:`DELETE FROM pagos
+WHERE pedido_id NOT IN (SELECT id FROM pedidos);`,tip:`En producción casi nunca se borra de verdad: se respalda primero o se hace un "soft delete" (una columna eliminado = 1). Pregunta siempre si hay que conservar evidencia para auditoría.`},
+ {id:'c47',d:10,from:'lucia',t:'Una vista para BI',msg:`El equipo de BI repite siempre el mismo cálculo. Crea una vista v_ventas_mensuales con mes, canal, pedidos y ventas válidas (todo el histórico) para que la consuman directamente.`,task:`CREATE VIEW v_ventas_mensuales con columnas mes (AAAA-MM), canal, pedidos y ventas (2 decimales). Se verifica con <code>SELECT * FROM v_ventas_mensuales</code>.`,cols:'vista v_ventas_mensuales (mes, canal, pedidos, ventas)',verify:`SELECT * FROM v_ventas_mensuales;`,hints:[`<code>CREATE VIEW nombre AS SELECT …</code>`],sol:`CREATE VIEW v_ventas_mensuales AS
+SELECT strftime('%Y-%m', fecha) AS mes,
+       canal,
+       COUNT(*) AS pedidos,
+       ROUND(SUM(total), 2) AS ventas
+FROM pedidos
+WHERE estado <> 'cancelado'
+GROUP BY mes, canal;`,tip:`Una vista no guarda datos: se recalcula en cada consulta. Si es pesada, en un warehouse se materializa (vista materializada o tabla incremental en dbt).`},
+ {id:'c48',d:10,from:'andrea',t:'Corregir totales con transacción',msg:`Auditoría aprobó corregir los pedidos cuyo total no cuadra: el total debe ser la suma de sus líneas (redondeada a 2 decimales). Hazlo dentro de una transacción y toca solo los pedidos afectados.`,task:`Dentro de BEGIN … COMMIT, actualiza total = ROUND(SUM(cantidad × precio_unitario), 2) solo en los pedidos descuadrados. Se verifica con descuadres restantes y la suma total.`,cols:'cambio en pedidos.total',verify:`SELECT (SELECT COUNT(*) FROM pedidos p WHERE ABS(p.total - (SELECT SUM(cantidad * precio_unitario) FROM detalle_pedido d WHERE d.pedido_id = p.id)) > 0.01) AS descuadrados,
+       ROUND((SELECT SUM(total) FROM pedidos), 2) AS suma_total;`,hints:[`Usa una subconsulta correlacionada en el SET: <code>SET total = (SELECT ROUND(SUM(…), 2) FROM detalle_pedido d WHERE d.pedido_id = pedidos.id)</code>.`,`Limita el WHERE a los descuadrados: reutiliza tu consulta del día de Calidad.`],sol:`BEGIN;
+UPDATE pedidos
+SET total = (SELECT ROUND(SUM(d.cantidad * d.precio_unitario), 2)
+             FROM detalle_pedido d WHERE d.pedido_id = pedidos.id)
+WHERE id IN (
+  SELECT p.id FROM pedidos p
+  JOIN detalle_pedido d ON d.pedido_id = p.id
+  GROUP BY p.id
+  HAVING ABS(p.total - SUM(d.cantidad * d.precio_unitario)) > 0.01
+);
+COMMIT;`,tip:`Una transacción garantiza todo o nada: si algo falla a mitad, ROLLBACK deja la base como estaba. Y limitar el WHERE reduce el "radio de explosión" si te equivocas.`},
+/* Día 11: ETL */
+ {id:'c49',d:11,from:'diego',t:'Perfilar la carga',msg:`Llegó un archivo de clientes nuevos a stg_clientes_nuevos. Antes de cargar nada, perfílalo en una sola fila: total de filas, filas sin email, emails únicos (normalizados) y cuántos de esos emails ya existen en clientes.`,task:`Una fila con: filas, sin_email, emails_unicos, ya_existen (emails únicos normalizados que ya están en clientes).`,cols:'filas, sin_email, emails_unicos, ya_existen',hints:[`<code>COUNT(DISTINCT LOWER(TRIM(email)))</code> ignora los NULL automáticamente.`,`Para ya_existen usa una subconsulta escalar con <code>IN (SELECT LOWER(TRIM(email)) FROM clientes …)</code>.`],sol:`SELECT COUNT(*) AS filas,
+       SUM(email IS NULL) AS sin_email,
+       COUNT(DISTINCT LOWER(TRIM(email))) AS emails_unicos,
+       (SELECT COUNT(DISTINCT LOWER(TRIM(s.email)))
+        FROM stg_clientes_nuevos s
+        WHERE LOWER(TRIM(s.email)) IN (SELECT LOWER(TRIM(email)) FROM clientes WHERE email IS NOT NULL)
+       ) AS ya_existen
+FROM stg_clientes_nuevos;`,tip:`Perfilar antes de cargar es lo que separa a un ingeniero de datos de alguien que solo mueve archivos. Muchos equipos guardan este perfil en una tabla de auditoría en cada ejecución.`},
+ {id:'c50',d:11,from:'diego',t:'¿Quiénes son nuevos?',msg:`Ahora la lista de emails (normalizados) del staging que todavía no existen en clientes. Esos son los que vamos a insertar.`,task:`Emails normalizados (minúsculas, sin espacios) del staging que no existen en clientes.`,cols:'email',hints:[`<code>SELECT … FROM stg … EXCEPT SELECT LOWER(TRIM(email)) FROM clientes</code>.`,`No olvides excluir los NULL del staging.`],sol:`SELECT LOWER(TRIM(email)) AS email
+FROM stg_clientes_nuevos
+WHERE email IS NOT NULL
+EXCEPT
+SELECT LOWER(TRIM(email)) FROM clientes WHERE email IS NOT NULL;`,tip:`Esto es la base de una carga incremental: comparar lo que llega con lo que ya tienes y procesar solo la diferencia.`},
+ {id:'c51',d:11,from:'diego',t:'Carga incremental',msg:`Inserta en clientes a los nuevos. Un registro por email: si un email viene repetido en el staging, usa la fila con fecha_carga más reciente. Email normalizado, segmento 'Consumidor' y fecha_registro = fecha_carga.`,task:`INSERT INTO clientes (nombre, email, ciudad, pais, segmento, fecha_registro) de los emails nuevos. Se verifica con <code>SELECT email, ciudad, fecha_registro FROM clientes WHERE id &gt; 434</code>.`,cols:'filas nuevas en clientes',verify:`SELECT email, ciudad, fecha_registro FROM clientes WHERE id > 434;`,hints:[`Deduplica el staging con <code>ROW_NUMBER() OVER (PARTITION BY LOWER(TRIM(email)) ORDER BY fecha_carga DESC)</code>.`,`<code>INSERT INTO clientes (…) SELECT … FROM (…) WHERE rn = 1 AND …no existe en clientes…</code>. No pases id: SQLite lo asigna solo.`],sol:`INSERT INTO clientes (nombre, email, ciudad, pais, segmento, fecha_registro)
+SELECT nombre, LOWER(TRIM(email)), ciudad, pais, 'Consumidor', fecha_carga
+FROM (
+  SELECT s.*, ROW_NUMBER() OVER (
+           PARTITION BY LOWER(TRIM(s.email))
+           ORDER BY s.fecha_carga DESC) AS rn
+  FROM stg_clientes_nuevos s
+  WHERE s.email IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM clientes c
+                    WHERE LOWER(TRIM(c.email)) = LOWER(TRIM(s.email)))
+)
+WHERE rn = 1;`,tip:`Un pipeline debe ser idempotente: si se ejecuta dos veces, el resultado es el mismo. El NOT EXISTS hace que esta carga lo sea.`},
+ {id:'c52',d:11,from:'diego',t:'Upsert en la dimensión',msg:`En el warehouse tenemos dim_clientes (email es la llave). Aplica el staging: si el email no existe, insértalo; si existe, actualiza ciudad y actualizado. Un registro por email, la fila más reciente gana.`,task:`INSERT … ON CONFLICT(email) DO UPDATE sobre dim_clientes (email, nombre, ciudad, actualizado = fecha_carga). Se verifica con las filas cuyo actualizado &gt; '2026-11-30'.`,cols:'cambios en dim_clientes',verify:`SELECT email, ciudad, actualizado FROM dim_clientes WHERE actualizado > '2026-11-30';`,hints:[`Sintaxis: <code>INSERT INTO t (…) SELECT … WHERE … ON CONFLICT(email) DO UPDATE SET ciudad = excluded.ciudad, …</code>`,`En SQLite, un INSERT … SELECT con ON CONFLICT necesita que el SELECT tenga un WHERE (aunque sea <code>WHERE true</code>).`],sol:`INSERT INTO dim_clientes (email, nombre, ciudad, actualizado)
+SELECT LOWER(TRIM(email)), nombre, ciudad, fecha_carga
+FROM (
+  SELECT s.*, ROW_NUMBER() OVER (
+           PARTITION BY LOWER(TRIM(s.email))
+           ORDER BY s.fecha_carga DESC) AS rn
+  FROM stg_clientes_nuevos s
+  WHERE s.email IS NOT NULL
+)
+WHERE rn = 1
+ON CONFLICT(email) DO UPDATE SET
+  ciudad = excluded.ciudad,
+  actualizado = excluded.actualizado;`,tip:`El upsert se llama MERGE en Snowflake, BigQuery y SQL Server. Es el corazón de casi todo pipeline incremental. Si guardaras el historial de cambios de ciudad, sería una SCD tipo 2.`},
+ {id:'c53',d:11,from:'diego',t:'Deduplicar sin romper nada',msg:`Ahora sí, borra los clientes duplicados dejando el registro más antiguo de cada email. Pero cuidado: algunos duplicados tienen pedidos. Primero reasigna esos pedidos al registro que se queda; si no, dejas pedidos huérfanos.`,task:`Reasigna pedidos de los duplicados al cliente original y luego elimina los duplicados. Se verifica con clientes restantes, pedidos huérfanos y un checksum de cliente_id.`,cols:'cambios en clientes y pedidos',verify:`SELECT (SELECT COUNT(*) FROM clientes) AS clientes,
+       (SELECT COUNT(*) FROM pedidos WHERE cliente_id NOT IN (SELECT id FROM clientes)) AS pedidos_huerfanos,
+       (SELECT SUM(cliente_id) FROM pedidos) AS checksum;`,hints:[`Crea primero un mapa id → id_ok: <code>FIRST_VALUE(id) OVER (PARTITION BY LOWER(TRIM(email)) ORDER BY fecha_registro, id)</code>. Puedes guardarlo en una <code>TEMP TABLE</code>.`,`Después: UPDATE pedidos usando el mapa y, al final, DELETE de clientes donde id &lt;&gt; id_ok.`],sol:`CREATE TEMP TABLE mapa AS
+SELECT id,
+       FIRST_VALUE(id) OVER (PARTITION BY LOWER(TRIM(email))
+                             ORDER BY fecha_registro, id) AS id_ok
+FROM clientes
+WHERE email IS NOT NULL AND TRIM(email) <> '';
+
+UPDATE pedidos
+SET cliente_id = (SELECT id_ok FROM mapa WHERE mapa.id = pedidos.cliente_id)
+WHERE cliente_id IN (SELECT id FROM mapa WHERE id <> id_ok);
+
+DELETE FROM clientes
+WHERE id IN (SELECT id FROM mapa WHERE id <> id_ok);`,tip:`Este es un error real que tumba reportes: borrar el padre y dejar hijos huérfanos. El orden importa: primero se reasignan los hijos, luego se borra el padre. Con llaves foráneas activas, la base te lo impediría.`},
+/* Día 12: evaluación 2 */
+ {id:'c54',d:12,from:'diego',t:'Conciliación de pagos',msg:`Evaluación semestral, primer encargo. Tesorería dice que lo cobrado no cuadra con lo vendido. Para los pedidos entregados o enviados, encuentra los que tienen una diferencia mayor a 0.01 entre su total y lo pagado (si no hay pagos, lo pagado es 0).`,task:`pedido_id, total, pagado (2 decimales) y diferencia (total − pagado, 2 decimales) de pedidos 'entregado' o 'enviado' que no cuadran.`,cols:'pedido_id, total, pagado, diferencia',hints:[`LEFT JOIN de pedidos a pagos para no perder los pedidos sin pago.`,`<code>COALESCE(SUM(pg.monto), 0)</code> convierte el NULL en 0.`],sol:`SELECT p.id AS pedido_id,
+       p.total,
+       ROUND(COALESCE(SUM(pg.monto), 0), 2) AS pagado,
+       ROUND(p.total - COALESCE(SUM(pg.monto), 0), 2) AS diferencia
+FROM pedidos p
+LEFT JOIN pagos pg ON pg.pedido_id = p.id
+WHERE p.estado IN ('entregado', 'enviado')
+GROUP BY p.id
+HAVING ABS(p.total - COALESCE(SUM(pg.monto), 0)) > 0.01;`,tip:`Las conciliaciones son de las tareas más valoradas por Finanzas. Entregar una lista de casos concretos (no solo un total) es lo que permite actuar.`},
+ {id:'c55',d:12,from:'diego',t:'Reporte de calidad',msg:`Segundo encargo: quiero un solo query que devuelva el tablero de calidad con 4 chequeos, uno por fila: 'clientes_sin_email', 'emails_duplicados' (número de emails repetidos), 'pagos_huerfanos' y 'totales_descuadrados'.`,task:`4 filas con las columnas chequeo y cantidad, con esos nombres exactos de chequeo.`,cols:'chequeo, cantidad',hints:[`Un SELECT por chequeo, unidos con <code>UNION ALL</code>.`,`Para contar grupos: <code>SELECT COUNT(*) FROM (SELECT 1 FROM … GROUP BY … HAVING COUNT(*) &gt; 1)</code>.`],sol:`SELECT 'clientes_sin_email' AS chequeo, COUNT(*) AS cantidad
+FROM clientes WHERE email IS NULL OR TRIM(email) = ''
+UNION ALL
+SELECT 'emails_duplicados', COUNT(*) FROM (
+  SELECT 1 FROM clientes
+  WHERE email IS NOT NULL AND TRIM(email) <> ''
+  GROUP BY LOWER(TRIM(email)) HAVING COUNT(*) > 1)
+UNION ALL
+SELECT 'pagos_huerfanos', COUNT(*)
+FROM pagos WHERE pedido_id NOT IN (SELECT id FROM pedidos)
+UNION ALL
+SELECT 'totales_descuadrados', COUNT(*) FROM (
+  SELECT p.id FROM pedidos p
+  JOIN detalle_pedido d ON d.pedido_id = p.id
+  GROUP BY p.id
+  HAVING ABS(p.total - SUM(d.cantidad * d.precio_unitario)) > 0.01);`,tip:`Esto es un framework de calidad de datos en miniatura. Herramientas como Great Expectations, Soda o los tests de dbt hacen esto mismo, automatizado y con alertas.`},
+/* Día 5: analítica */
+ {id:'c20',d:5,from:'valeria',t:'Por encima del promedio',msg:`Hola {n}, bienvenido al nivel Senior. Estoy armando un modelo de segmentación y necesito a los clientes cuyo gasto total supera el gasto promedio por cliente.`,task:`Clientes (id y gasto total en ventas válidas) cuyo gasto es mayor que el promedio de gasto entre clientes.`,cols:'cliente_id, gasto',hints:[`Calcula primero el gasto por cliente en un CTE: <code>WITH g AS (SELECT cliente_id, SUM(total) AS gasto … GROUP BY cliente_id)</code>.`,`Luego <code>SELECT … FROM g WHERE gasto &gt; (SELECT AVG(gasto) FROM g)</code>.`],sol:`WITH g AS (
+  SELECT cliente_id, SUM(total) AS gasto
+  FROM pedidos
+  WHERE estado <> 'cancelado'
+  GROUP BY cliente_id
+)
+SELECT cliente_id, ROUND(gasto, 2) AS gasto
+FROM g
+WHERE gasto > (SELECT AVG(gasto) FROM g);`,tip:`"Promedio por cliente" no es lo mismo que "promedio por pedido". Confundir el nivel de agregación es uno de los errores analíticos más comunes.`},
+ {id:'c21',d:5,from:'valeria',t:'El campeón de cada categoría',msg:`Para el reporte de surtido quiero el producto más vendido en unidades de cada categoría (ventas válidas, todo el histórico). Si hay empate, salen ambos.`,task:`Por categoría, el producto con más unidades vendidas (incluye empates).`,cols:'categoria, producto, unidades',hints:[`Primero unidades por producto con su categoría; luego numera dentro de cada categoría.`,`<code>RANK() OVER (PARTITION BY categoria ORDER BY unidades DESC)</code> y filtra el rango 1 en una consulta externa.`],sol:`WITH u AS (
+  SELECT c.nombre AS categoria, pr.nombre AS producto,
+         SUM(d.cantidad) AS unidades
+  FROM detalle_pedido d
+  JOIN pedidos p    ON p.id = d.pedido_id
+  JOIN productos pr ON pr.id = d.producto_id
+  JOIN categorias c ON c.id = pr.categoria_id
+  WHERE p.estado <> 'cancelado'
+  GROUP BY c.nombre, pr.nombre
+), r AS (
+  SELECT *, RANK() OVER (PARTITION BY categoria ORDER BY unidades DESC) AS rk
+  FROM u
+)
+SELECT categoria, producto, unidades
+FROM r
+WHERE rk = 1;`,tip:`ROW_NUMBER, RANK y DENSE_RANK solo se diferencian en los empates. Explicar esa diferencia es pregunta de entrevista casi garantizada.`},
+ {id:'c22',d:5,from:'andrea',t:'Crecimiento mes contra mes',msg:`Dirección quiere ver el crecimiento mensual de 2026: ventas del mes, ventas del mes anterior y el % de crecimiento. Enero queda sin mes anterior (solo cuenta 2026).`,task:`Por mes de 2026: ventas, ventas del mes anterior y crecimiento en % (con 2 decimales), en orden cronológico.`,cols:'mes, ventas, ventas_anterior, crecimiento_pct',ord:1,hints:[`Agrega por mes en un CTE y luego usa <code>LAG(ventas) OVER (ORDER BY mes)</code>.`,`Crecimiento: <code>(ventas - anterior) * 100.0 / anterior</code>.`],sol:`WITH m AS (
+  SELECT strftime('%Y-%m', fecha) AS mes, SUM(total) AS ventas
+  FROM pedidos
+  WHERE estado <> 'cancelado' AND fecha >= '2026-01-01'
+  GROUP BY mes
+)
+SELECT mes,
+       ROUND(ventas, 2) AS ventas,
+       ROUND(LAG(ventas) OVER (ORDER BY mes), 2) AS ventas_anterior,
+       ROUND((ventas - LAG(ventas) OVER (ORDER BY mes)) * 100.0
+             / LAG(ventas) OVER (ORDER BY mes), 2) AS crecimiento_pct
+FROM m
+ORDER BY mes;`,tip:`Calcula los porcentajes sobre los valores sin redondear y redondea solo al final. Redondear antes acumula errores que Finanzas sí va a notar.`},
+ {id:'c23',d:5,from:'andrea',t:'Acumulado del año',msg:`Y para la gráfica de metas: las ventas de cada mes de 2026 y el acumulado del año hasta ese mes.`,task:`Por mes de 2026: ventas y total acumulado, en orden cronológico.`,cols:'mes, ventas, acumulado',ord:1,hints:[`Una suma acumulada es <code>SUM(ventas) OVER (ORDER BY mes)</code>.`],sol:`WITH m AS (
+  SELECT strftime('%Y-%m', fecha) AS mes, SUM(total) AS ventas
+  FROM pedidos
+  WHERE estado <> 'cancelado' AND fecha >= '2026-01-01'
+  GROUP BY mes
+)
+SELECT mes, ROUND(ventas, 2) AS ventas,
+       ROUND(SUM(ventas) OVER (ORDER BY mes), 2) AS acumulado
+FROM m
+ORDER BY mes;`,tip:`El acumulado del año (YTD) es de las métricas que más pide dirección. Con PARTITION BY año se reinicia cada enero.`},
+ {id:'c24',d:5,from:'sofia',t:'Tasa de devolución',msg:`Las devoluciones nos cuestan caro en logística. ¿Qué categoría tiene la mayor tasa de devolución? Mide sobre líneas de pedidos entregados.`,task:`Por categoría: líneas vendidas en pedidos 'entregado', devoluciones y tasa (% = devoluciones × 100 / líneas).`,cols:'categoria, lineas, devoluciones, tasa_pct',hints:[`Calcula por separado líneas entregadas por categoría y devoluciones por categoría (dos CTE), y únelos.`,`Usa <code>COALESCE(devoluciones, 0)</code> por si alguna categoría no tiene devoluciones, y <code>* 100.0</code> para no hacer división entera.`],sol:`WITH v AS (
+  SELECT pr.categoria_id, COUNT(*) AS lineas
+  FROM detalle_pedido d
+  JOIN pedidos p    ON p.id = d.pedido_id
+  JOIN productos pr ON pr.id = d.producto_id
+  WHERE p.estado = 'entregado'
+  GROUP BY pr.categoria_id
+), dv AS (
+  SELECT pr.categoria_id, COUNT(*) AS devs
+  FROM devoluciones x
+  JOIN productos pr ON pr.id = x.producto_id
+  GROUP BY pr.categoria_id
+)
+SELECT c.nombre AS categoria, v.lineas,
+       COALESCE(dv.devs, 0) AS devoluciones,
+       ROUND(COALESCE(dv.devs, 0) * 100.0 / v.lineas, 2) AS tasa_pct
+FROM categorias c
+JOIN v ON v.categoria_id = c.id
+LEFT JOIN dv ON dv.categoria_id = c.id
+ORDER BY tasa_pct DESC;`,tip:`Agregar cada tabla por separado y luego unir evita el "fan-out": si unes primero detalle con devoluciones, las filas se multiplican y los conteos se inflan. Es el mismo bug del incidente del último día.`},
+ {id:'c25',d:5,from:'valeria',t:'Cohortes de recompra',msg:`El más interesante: retención. Agrupa a los clientes por el mes de su primera compra válida (solo cohortes de 2026) y dime cuántos volvieron a comprar en algún mes posterior.`,task:`Por cohorte (mes de primera compra en 2026): clientes en la cohorte y cuántos compraron otra vez en un mes posterior.`,cols:'cohorte, clientes, recompraron',ord:1,hints:[`CTE con la primera compra: <code>SELECT cliente_id, MIN(fecha) AS primera … GROUP BY cliente_id</code>.`,`Para "recompraron" usa <code>SUM(EXISTS (SELECT 1 FROM pedidos p WHERE p.cliente_id = x.cliente_id AND strftime('%Y-%m', p.fecha) &gt; cohorte …))</code> o un LEFT JOIN con COUNT(DISTINCT).`],sol:`WITH primera AS (
+  SELECT cliente_id, MIN(fecha) AS f
+  FROM pedidos
+  WHERE estado <> 'cancelado'
+  GROUP BY cliente_id
+)
+SELECT strftime('%Y-%m', pr.f) AS cohorte,
+       COUNT(*) AS clientes,
+       SUM(EXISTS (
+         SELECT 1 FROM pedidos p
+         WHERE p.cliente_id = pr.cliente_id
+           AND p.estado <> 'cancelado'
+           AND strftime('%Y-%m', p.fecha) > strftime('%Y-%m', pr.f)
+       )) AS recompraron
+FROM primera pr
+WHERE pr.f >= '2026-01-01'
+GROUP BY cohorte
+ORDER BY cohorte;`,tip:`Las cohortes recientes siempre parecen peores porque han tenido menos tiempo para recomprar. Compararlas sin normalizar el tiempo es un sesgo clásico; menciónalo al presentar.`},
+/* Día 13: producto */
+ {id:'c56',d:13,from:'camila',t:'Sesiones por dispositivo',msg:`Hola {n}, soy Camila, Product Manager. Empecemos simple: ¿cuántas sesiones tuvimos por dispositivo? Ojo, cada sesión tiene varios eventos.`,task:`Número de sesiones distintas por dispositivo en eventos_web.`,cols:'dispositivo, sesiones',hints:[`<code>COUNT(DISTINCT sesion_id)</code>, no COUNT(*).`],sol:`SELECT dispositivo, COUNT(DISTINCT sesion_id) AS sesiones
+FROM eventos_web
+GROUP BY dispositivo;`,tip:`Antes de contar, pregúntate cuál es la granularidad de la tabla: aquí una fila es un evento, no una sesión. Contar al nivel equivocado es el error número uno en analítica de producto.`},
+ {id:'c57',d:13,from:'camila',t:'El embudo de compra',msg:`Ahora el embudo: cuántas sesiones llegaron a cada paso (visita, ver_producto, agregar_carrito, checkout, compra), en ese orden.`,task:`Sesiones distintas por evento, ordenadas por el paso del embudo.`,cols:'evento, sesiones',ord:1,hints:[`Agrupa por evento con <code>COUNT(DISTINCT sesion_id)</code>.`,`Para ordenar por paso: <code>ORDER BY CASE evento WHEN 'visita' THEN 1 WHEN 'ver_producto' THEN 2 … END</code>.`],sol:`SELECT evento, COUNT(DISTINCT sesion_id) AS sesiones
+FROM eventos_web
+GROUP BY evento
+ORDER BY CASE evento
+           WHEN 'visita' THEN 1
+           WHEN 'ver_producto' THEN 2
+           WHEN 'agregar_carrito' THEN 3
+           WHEN 'checkout' THEN 4
+           ELSE 5 END;`,tip:`El paso con la mayor caída es donde producto debe enfocarse. Un buen analista no entrega solo la tabla: señala el cuello de botella.`},
+ {id:'c58',d:13,from:'camila',t:'Conversión por dispositivo',msg:`Sospecho que el checkout en móvil está roto. Por dispositivo: sesiones, sesiones con compra y tasa de conversión.`,task:`Por dispositivo: sesiones, compras (sesiones con evento compra) y conversion_pct (2 decimales).`,cols:'dispositivo, sesiones, compras, conversion_pct',hints:[`<code>COUNT(DISTINCT CASE WHEN evento = 'compra' THEN sesion_id END)</code> cuenta solo las sesiones con compra.`],sol:`SELECT dispositivo,
+       COUNT(DISTINCT sesion_id) AS sesiones,
+       COUNT(DISTINCT CASE WHEN evento = 'compra' THEN sesion_id END) AS compras,
+       ROUND(COUNT(DISTINCT CASE WHEN evento = 'compra' THEN sesion_id END) * 100.0
+             / COUNT(DISTINCT sesion_id), 2) AS conversion_pct
+FROM eventos_web
+GROUP BY dispositivo;`,tip:`CASE dentro de un agregado ("agregación condicional") te permite calcular muchas métricas en una sola pasada por la tabla. Es más eficiente que varias subconsultas.`},
+ {id:'c59',d:13,from:'camila',t:'Carritos abandonados',msg:`Vamos a mandar un email de recordatorio. Necesito las sesiones de noviembre de 2026 de clientes identificados que agregaron algo al carrito pero no compraron en esa misma sesión.`,task:`sesion_id y cliente_id de sesiones de noviembre de 2026 con agregar_carrito, cliente identificado y sin evento compra en la sesión.`,cols:'sesion_id, cliente_id',hints:[`Filtra los eventos agregar_carrito con cliente_id no nulo y fecha_hora &gt;= '2026-11-01'.`,`Excluye las sesiones con compra con <code>NOT EXISTS (SELECT 1 FROM eventos_web c WHERE c.sesion_id = e.sesion_id AND c.evento = 'compra')</code>.`],sol:`SELECT DISTINCT e.sesion_id, e.cliente_id
+FROM eventos_web e
+WHERE e.evento = 'agregar_carrito'
+  AND e.cliente_id IS NOT NULL
+  AND e.fecha_hora >= '2026-11-01'
+  AND NOT EXISTS (
+    SELECT 1 FROM eventos_web c
+    WHERE c.sesion_id = e.sesion_id AND c.evento = 'compra'
+  );`,tip:`Esta consulta alimenta directamente una campaña. Cuando tu SQL dispara emails a clientes reales, valida la lista con una muestra antes de que salga.`},
+ {id:'c60',d:13,from:'camila',t:'Tiempo hasta la compra',msg:`Última: en las sesiones que terminan en compra, ¿cuántos minutos pasan en promedio desde el primer evento hasta la compra? Por dispositivo.`,task:`Por dispositivo: minutos promedio entre el primer y el último evento de las sesiones con compra (la compra es el último evento).`,cols:'dispositivo, minutos_promedio',hints:[`Por sesión: <code>(julianday(MAX(fecha_hora)) - julianday(MIN(fecha_hora))) * 1440</code> son minutos.`,`Calcula eso por sesión en un CTE (solo sesiones con compra) y luego promedia por dispositivo.`],sol:`WITH s AS (
+  SELECT sesion_id, dispositivo,
+         (julianday(MAX(fecha_hora)) - julianday(MIN(fecha_hora))) * 1440 AS minutos
+  FROM eventos_web
+  WHERE sesion_id IN (SELECT sesion_id FROM eventos_web WHERE evento = 'compra')
+  GROUP BY sesion_id, dispositivo
+)
+SELECT dispositivo, ROUND(AVG(minutos), 2) AS minutos_promedio
+FROM s
+GROUP BY dispositivo;`,tip:`Agregar en dos niveles (primero por sesión, luego por dispositivo) es la respuesta correcta. Promediar directamente los eventos daría un número sin sentido.`},
+/* Día 14: ventanas avanzadas */
+ {id:'c61',d:14,from:'valeria',t:'Cuartiles de clientes',msg:`Para el modelo de valor de cliente divide a los clientes en 4 grupos iguales según su gasto (cuartil 1 = los que más gastan). Por cuartil: cuántos clientes y el gasto mínimo y máximo.`,task:`NTILE(4) sobre el gasto en ventas válidas (de mayor a menor). Por cuartil: clientes, gasto_min, gasto_max, ordenado por cuartil.`,cols:'cuartil, clientes, gasto_min, gasto_max',ord:1,hints:[`CTE con el gasto por cliente; luego <code>NTILE(4) OVER (ORDER BY gasto DESC)</code>.`,`Agrupa por cuartil en la consulta externa.`],sol:`WITH g AS (
+  SELECT cliente_id, SUM(total) AS gasto
+  FROM pedidos WHERE estado <> 'cancelado'
+  GROUP BY cliente_id
+), q AS (
+  SELECT *, NTILE(4) OVER (ORDER BY gasto DESC) AS cuartil FROM g
+)
+SELECT cuartil, COUNT(*) AS clientes,
+       ROUND(MIN(gasto), 2) AS gasto_min,
+       ROUND(MAX(gasto), 2) AS gasto_max
+FROM q
+GROUP BY cuartil
+ORDER BY cuartil;`,tip:`Casi siempre el cuartil 1 concentra la mayor parte del ingreso (el principio de Pareto). Calcula qué % del total aporta cada cuartil: es lo primero que va a preguntar dirección.`},
+ {id:'c62',d:14,from:'andrea',t:'Media móvil de 3 meses',msg:`Las ventas mensuales son muy ruidosas para el consejo. Dame las ventas de cada mes de 2026 y la media móvil de 3 meses (el mes y los 2 anteriores dentro de 2026).`,task:`Por mes de 2026: ventas y media_movil_3m (2 decimales), en orden cronológico.`,cols:'mes, ventas, media_movil_3m',ord:1,hints:[`<code>AVG(ventas) OVER (ORDER BY mes ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)</code>.`],sol:`WITH m AS (
+  SELECT strftime('%Y-%m', fecha) AS mes, SUM(total) AS ventas
+  FROM pedidos
+  WHERE estado <> 'cancelado' AND fecha >= '2026-01-01'
+  GROUP BY mes
+)
+SELECT mes, ROUND(ventas, 2) AS ventas,
+       ROUND(AVG(ventas) OVER (ORDER BY mes ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS media_movil_3m
+FROM m
+ORDER BY mes;`,tip:`ROWS cuenta filas; RANGE cuenta valores. Si falta un mes en los datos, ROWS BETWEEN 2 PRECEDING tomaría meses equivocados. Por eso se suele cruzar primero con un calendario completo (lo harás en dos retos).`},
+ {id:'c63',d:14,from:'valeria',t:'Rachas de compra',msg:`Quiero identificar a los clientes más constantes: los que han comprado en al menos 5 meses consecutivos. Dame su racha más larga.`,task:`Clientes cuya racha máxima de meses consecutivos con compras válidas es de 5 o más, con esa racha.`,cols:'cliente_id, racha_max',hints:[`Convierte cada mes en un número: <code>año * 12 + mes</code>, y quédate con meses distintos por cliente.`,`Truco "gaps and islands": <code>idx - ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY idx)</code> es constante dentro de una racha. Agrupa por eso.`],sol:`WITH m AS (
+  SELECT DISTINCT cliente_id,
+         CAST(strftime('%Y', fecha) AS INTEGER) * 12 + CAST(strftime('%m', fecha) AS INTEGER) AS idx
+  FROM pedidos WHERE estado <> 'cancelado'
+), g AS (
+  SELECT cliente_id,
+         idx - ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY idx) AS grp
+  FROM m
+), r AS (
+  SELECT cliente_id, COUNT(*) AS racha FROM g GROUP BY cliente_id, grp
+)
+SELECT cliente_id, MAX(racha) AS racha_max
+FROM r
+GROUP BY cliente_id
+HAVING MAX(racha) >= 5;`,tip:`"Gaps and islands" aparece en entrevistas de nivel senior: rachas de login, días consecutivos sin ventas, periodos activos de una suscripción. Si entiendes este truco, resuelves todos.`},
+ {id:'c64',d:14,from:'lucia',t:'Niveles del organigrama',msg:`Recursos Humanos quiere saber a qué nivel jerárquico pertenece cada persona: la CEO es nivel 1, sus reportes directos nivel 2, y así hacia abajo.`,task:`Cada empleado con su nivel jerárquico (CEO = 1).`,cols:'nombre, nivel',hints:[`<code>WITH RECURSIVE org AS (caso base UNION ALL paso recursivo)</code>.`,`Caso base: quien tiene <code>jefe_id IS NULL</code> con nivel 1. Paso: empleados cuyo jefe_id está en org, con nivel + 1.`],sol:`WITH RECURSIVE org(id, nombre, nivel) AS (
+  SELECT id, nombre, 1 FROM empleados WHERE jefe_id IS NULL
+  UNION ALL
+  SELECT e.id, e.nombre, o.nivel + 1
+  FROM empleados e
+  JOIN org o ON e.jefe_id = o.id
+)
+SELECT nombre, nivel FROM org;`,tip:`Las CTE recursivas resuelven jerarquías de profundidad desconocida: organigramas, categorías anidadas, listas de materiales. Siempre necesitan una condición que termine.`},
+ {id:'c65',d:14,from:'sofia',t:'Calendario sin huecos',msg:`Planeación de inventario necesita las unidades vendidas de 'Balón de fútbol' por mes de enero a noviembre de 2026, incluyendo con 0 los meses sin ventas. Ventas válidas.`,task:`Los 11 meses de 2026 (enero a noviembre) con las unidades vendidas de ese producto (0 si no hubo), en orden.`,cols:'mes, unidades',ord:1,hints:[`Genera los meses con <code>WITH RECURSIVE cal(m) AS (SELECT '2026-01-01' UNION ALL SELECT date(m, '+1 month') FROM cal WHERE m &lt; '2026-11-01')</code>.`,`Haz LEFT JOIN del calendario con las ventas por mes y usa <code>COALESCE(unidades, 0)</code>.`],sol:`WITH RECURSIVE cal(m) AS (
+  SELECT '2026-01-01'
+  UNION ALL
+  SELECT date(m, '+1 month') FROM cal WHERE m < '2026-11-01'
+), v AS (
+  SELECT strftime('%Y-%m', p.fecha) AS mes, SUM(d.cantidad) AS unidades
+  FROM detalle_pedido d
+  JOIN pedidos p    ON p.id = d.pedido_id
+  JOIN productos pr ON pr.id = d.producto_id
+  WHERE pr.nombre = 'Balón de fútbol'
+    AND p.estado <> 'cancelado' AND p.fecha >= '2026-01-01'
+  GROUP BY mes
+)
+SELECT strftime('%Y-%m', cal.m) AS mes, COALESCE(v.unidades, 0) AS unidades
+FROM cal
+LEFT JOIN v ON v.mes = strftime('%Y-%m', cal.m)
+ORDER BY mes;`,tip:`Un GROUP BY nunca inventa los meses sin ventas: simplemente no aparecen. En los warehouses existe una tabla calendario (dim_fecha) justamente para esto.`},
+/* Día 15: rendimiento y entrevistas */
+ {id:'c66',d:15,from:'lucia',t:'Tu primer índice',msg:`La pantalla "historial de pedidos del cliente" filtra por cliente_id y ordena por fecha, y tarda mucho. Crea el índice adecuado: idx_pedidos_cliente_fecha sobre (cliente_id, fecha).`,task:`Crea el índice idx_pedidos_cliente_fecha en pedidos(cliente_id, fecha). Se verifica con las columnas del índice, en orden.`,cols:'índice idx_pedidos_cliente_fecha',ord:1,verify:`SELECT name FROM pragma_index_info('idx_pedidos_cliente_fecha') ORDER BY seqno;`,hints:[`<code>CREATE INDEX nombre ON tabla (col1, col2);</code>`],sol:`CREATE INDEX idx_pedidos_cliente_fecha ON pedidos (cliente_id, fecha);`,tip:`En un índice compuesto el orden importa: (cliente_id, fecha) sirve para filtrar por cliente o por cliente y fecha, pero no solo por fecha. Pruébalo con <code>EXPLAIN QUERY PLAN SELECT …</code> en la consola libre.`},
+ {id:'c67',d:15,from:'lucia',t:'Consulta sargable',msg:`Este query del dashboard no aprovecha el índice de fecha porque aplica una función sobre la columna:<pre>SELECT canal, SUM(total)
+FROM pedidos
+WHERE strftime('%Y-%m', fecha) = '2026-03'
+  AND estado &lt;&gt; 'cancelado'
+GROUP BY canal;</pre>Reescríbelo con el mismo resultado pero sin funciones sobre fecha en el WHERE.`,task:`Ventas válidas de marzo de 2026 por canal, usando un rango de fechas en el WHERE (sin strftime, substr ni date sobre la columna).`,cols:'canal, ventas',ban:/\bwhere\b[\s\S]*\b(strftime|substr|date|julianday)\s*\(\s*(\w+\.)?fecha/i,banMsg:'El resultado puede ser correcto, pero sigues aplicando una función sobre fecha en el WHERE. Usa un rango: fecha >= ... AND fecha < ...',hints:[`<code>fecha &gt;= '2026-03-01' AND fecha &lt; '2026-04-01'</code>.`],sol:`SELECT canal, ROUND(SUM(total), 2) AS ventas
+FROM pedidos
+WHERE fecha >= '2026-03-01' AND fecha < '2026-04-01'
+  AND estado <> 'cancelado'
+GROUP BY canal;`,tip:`"Sargable" viene de Search ARGument ABLE: la condición puede usar un índice. Funciones sobre la columna, LIKE '%algo' o conversiones implícitas suelen romperlo. En BigQuery y Snowflake pasa lo mismo con el particionado.`},
+ {id:'c68',d:15,from:'lucia',t:'Entrevista: segundo salario',msg:`Te cuento un secreto: estas preguntas salen en casi todas las entrevistas. Practiquemos. ¿Cuál es el segundo salario más alto de la empresa?`,task:`El segundo valor distinto más alto de salario en empleados.`,cols:'1 columna: salario',hints:[`Opción 1: <code>MAX(salario) WHERE salario &lt; (SELECT MAX(salario) …)</code>.`,`Opción 2: <code>DENSE_RANK() OVER (ORDER BY salario DESC)</code> y filtra el 2.`],sol:`SELECT MAX(salario) AS segundo_salario
+FROM empleados
+WHERE salario < (SELECT MAX(salario) FROM empleados);`,tip:`En la entrevista, menciona los casos borde: ¿qué pasa si hay empates en el primero? ¿Y si solo hay un salario? Eso demuestra seniority más que la consulta.`},
+ {id:'c69',d:15,from:'lucia',t:'Entrevista: más que su jefe',msg:`Otra clásica: ¿qué empleados ganan más que su jefe directo?`,task:`Empleados con salario mayor al de su jefe directo, con ambos salarios.`,cols:'empleado, salario, jefe, salario_jefe',hints:[`Self join: <code>empleados e JOIN empleados j ON j.id = e.jefe_id</code>.`],sol:`SELECT e.nombre AS empleado, e.salario,
+       j.nombre AS jefe, j.salario AS salario_jefe
+FROM empleados e
+JOIN empleados j ON j.id = e.jefe_id
+WHERE e.salario > j.salario;`,tip:`Aquí sí quieres JOIN normal: quien no tiene jefe no puede ganar más que su jefe. Saber cuándo usar LEFT JOIN y cuándo no es tan importante como saber escribirlo.`},
+ {id:'c70',d:15,from:'lucia',t:'Entrevista: top 3 por departamento',msg:`La última de entrevista: los 3 salarios más altos de cada departamento. Si hay empates, que entren todos los empatados.`,task:`Por departamento, los empleados con los 3 salarios distintos más altos (incluye empates).`,cols:'departamento, nombre, salario',hints:[`<code>DENSE_RANK() OVER (PARTITION BY departamento ORDER BY salario DESC)</code> y filtra &lt;= 3.`],sol:`WITH r AS (
+  SELECT departamento, nombre, salario,
+         DENSE_RANK() OVER (PARTITION BY departamento ORDER BY salario DESC) AS rk
+  FROM empleados
+)
+SELECT departamento, nombre, salario
+FROM r
+WHERE rk <= 3;`,tip:`Top N por grupo es probablemente la pregunta de SQL más común en entrevistas de datos. Ya la tienes dominada.`},
+/* Día 6: incidente */
+ {id:'c26',d:6,from:'tomas',t:'El dashboard miente',msg:`{n}, urgente. El dashboard de ventas por canal muestra más dinero del que entró al banco. Este es el query que usa:<pre>SELECT p.canal, SUM(p.total)
+FROM pedidos p
+JOIN pagos pg ON pg.pedido_id = p.id
+GROUP BY p.canal;</pre>Antes de tocar nada, encuentra qué pedidos se están contando más de una vez.`,task:`Pedidos que tienen más de un registro en pagos, con cuántos pagos tiene cada uno.`,cols:'pedido_id, pagos',hints:[`Cuando un pedido tiene 2 pagos, el JOIN produce 2 filas y su total se suma 2 veces.`,`<code>SELECT pedido_id, COUNT(*) FROM pagos GROUP BY pedido_id HAVING COUNT(*) &gt; 1</code>.`],sol:`SELECT pedido_id, COUNT(*) AS pagos
+FROM pagos
+GROUP BY pedido_id
+HAVING COUNT(*) > 1;`,tip:`Ante un incidente: primero diagnostica, luego corrige, y al final comunica la causa. Nunca "arregles" un número sin entender por qué estaba mal.`},
+ {id:'c27',d:6,from:'tomas',t:'Corrige el dashboard',msg:`Confirmado: son los pagos divididos en dos. Necesito el query corregido: ventas por canal de 2026 contando solo pedidos que tienen al menos un pago, sin duplicar ningún pedido.`,task:`Por canal: suma del total de pedidos de 2026 que tienen al menos un pago, cada pedido una sola vez.`,cols:'canal, ventas',hints:[`No necesitas el JOIN: filtra con <code>WHERE id IN (SELECT pedido_id FROM pagos)</code> o <code>EXISTS</code>.`],sol:`SELECT canal, ROUND(SUM(total), 2) AS ventas
+FROM pedidos
+WHERE fecha >= '2026-01-01'
+  AND id IN (SELECT pedido_id FROM pagos)
+GROUP BY canal;`,tip:`Regla para siempre: antes de un JOIN, conoce la cardinalidad (1 a 1, 1 a N). Si es 1 a N y luego sumas columnas del lado 1, vas a inflar los números.`},
+ {id:'c28',d:6,from:'elena',t:'Reporte para dirección',msg:`Hola {n}, soy Elena. Me cuentan que hoy salvaste el dashboard, gracias. Para el consejo de mañana necesito el margen bruto por categoría en 2026: ingresos, costo y margen en %. Ventas válidas.`,task:`Por categoría (2026, ventas válidas): ingresos (cantidad × precio_unitario), costo (cantidad × costo del producto) y margen_pct = (ingresos − costo) × 100 / ingresos.`,cols:'categoria, ingresos, costo, margen_pct',hints:[`El costo está en <code>productos.costo</code>; el precio cobrado en <code>detalle_pedido.precio_unitario</code>.`,`Calcula ingresos y costo en un CTE y el margen en la consulta externa.`],sol:`WITH x AS (
+  SELECT c.nombre AS categoria,
+         SUM(d.cantidad * d.precio_unitario) AS ingresos,
+         SUM(d.cantidad * pr.costo) AS costo
+  FROM detalle_pedido d
+  JOIN pedidos p    ON p.id = d.pedido_id
+  JOIN productos pr ON pr.id = d.producto_id
+  JOIN categorias c ON c.id = pr.categoria_id
+  WHERE p.estado <> 'cancelado' AND p.fecha >= '2026-01-01'
+  GROUP BY c.nombre
+)
+SELECT categoria, ROUND(ingresos, 2) AS ingresos, ROUND(costo, 2) AS costo,
+       ROUND((ingresos - costo) * 100.0 / ingresos, 2) AS margen_pct
+FROM x
+ORDER BY margen_pct DESC;`,tip:`Para dirección, acompaña siempre el número con una frase: qué categoría deja más margen, cuál menos y una recomendación. Los datos sin interpretación no se usan.`}
+];
+const DMAP=Object.fromEntries(DAYS.map((d,i)=>[d.id,{...d,i}]));
+CH.forEach(c=>c.xp=DMAP[c.d].xp);
+CH.sort((a,b)=>DMAP[a.d].i-DMAP[b.d].i);
+
+/* ---------- Generador de la base de datos ---------- */
+function buildDB(u){
+  let s=20261226;
+  const R=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const pick=a=>a[Math.floor(R()*a.length)], int=(a,b)=>a+Math.floor(R()*(b-a+1)), r2=x=>Math.round(x*100)/100;
+  const DAY=864e5, D0=Date.UTC(2025,0,1), END=Date.UTC(2026,10,30), REGEND=Date.UTC(2026,9,31);
+  const ds=t=>new Date(t).toISOString().slice(0,10);
+  const strip=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const wpick=arr=>{const tot=arr.reduce((a,x)=>a+x[x.length-1],0);let r=R()*tot;for(const x of arr){r-=x[x.length-1];if(r<=0)return x}return arr[arr.length-1]};
+  const db=new SQL.Database();
+  db.run(`CREATE TABLE categorias(id INTEGER PRIMARY KEY, nombre TEXT NOT NULL);
+CREATE TABLE productos(id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, categoria_id INTEGER, precio REAL, costo REAL, activo INTEGER);
+CREATE TABLE clientes(id INTEGER PRIMARY KEY, nombre TEXT, email TEXT, ciudad TEXT, pais TEXT, segmento TEXT, fecha_registro TEXT);
+CREATE TABLE empleados(id INTEGER PRIMARY KEY, nombre TEXT, puesto TEXT, departamento TEXT, jefe_id INTEGER, salario REAL, fecha_ingreso TEXT);
+CREATE TABLE pedidos(id INTEGER PRIMARY KEY, cliente_id INTEGER, fecha TEXT, estado TEXT, canal TEXT, vendedor_id INTEGER, total REAL);
+CREATE TABLE detalle_pedido(id INTEGER PRIMARY KEY, pedido_id INTEGER, producto_id INTEGER, cantidad INTEGER, precio_unitario REAL);
+CREATE TABLE pagos(id INTEGER PRIMARY KEY, pedido_id INTEGER, metodo TEXT, monto REAL, fecha_pago TEXT);
+CREATE TABLE devoluciones(id INTEGER PRIMARY KEY, pedido_id INTEGER, producto_id INTEGER, motivo TEXT, fecha TEXT);
+CREATE TABLE envios(id INTEGER PRIMARY KEY, pedido_id INTEGER, transportista TEXT, codigo_rastreo TEXT, fecha_envio TEXT, fecha_entrega TEXT, costo_envio REAL);
+CREATE TABLE eventos_web(id INTEGER PRIMARY KEY, sesion_id TEXT, cliente_id INTEGER, fecha_hora TEXT, evento TEXT, dispositivo TEXT, producto_id INTEGER);
+CREATE TABLE stg_clientes_nuevos(email TEXT, nombre TEXT, ciudad TEXT, pais TEXT, fecha_carga TEXT);
+CREATE TABLE dim_clientes(email TEXT PRIMARY KEY, nombre TEXT, ciudad TEXT, actualizado TEXT);`);
+  const ins=(t,rows)=>{if(!rows.length)return;const st=db.prepare(`INSERT INTO ${t} VALUES (${rows[0].map(()=>'?').join(',')})`);rows.forEach(r=>st.run(r));st.free()};
+  db.run('BEGIN');
+  const CAT=[['Electrónica',[['Laptop Pro 14',1299],['Smartphone X12',899],['Audífonos inalámbricos',129],['Monitor 27 pulgadas',349],['Tablet 10 pulgadas',459],['Smartwatch Fit',199],['Cargador rápido 65W',39]]],
+   ['Hogar',[['Cafetera espresso',249],['Aspiradora robot',399],['Juego de sartenes',89],['Lámpara de escritorio',45],['Licuadora 1.5L',69],['Set de toallas',35]]],
+   ['Deportes',[['Bicicleta urbana',549],['Tapete de yoga',29],['Mancuernas 10kg',59],['Tenis para correr',119],['Balón de fútbol',25],['Caminadora plegable',699]]],
+   ['Moda',[['Chamarra impermeable',99],['Jeans clásicos',49],['Mochila de viaje',79],['Lentes de sol',59],['Playera básica',15],['Botas de piel',139]]],
+   ['Libros',[['Python para análisis de datos',42],['Novela: El último verano',18],['Atlas del mundo',35],['Cocina mediterránea',28],['Estadística sin miedo',38]]],
+   ['Belleza',[['Perfume Aura 100ml',85],['Kit de cuidado facial',49],['Secadora de cabello',75],['Protector solar FPS50',19]]],
+   ['Juguetes',[['Bloques de construcción',59],['Muñeca articulada',29],['Dron para niños',89],['Rompecabezas 1000 piezas',22]]],
+   ['Supermercado',[['Café de altura 1kg',16],['Aceite de oliva 1L',12],['Caja de té surtido',9],['Chocolate amargo 70%',4.5],['Granola artesanal',7]]]];
+  const cats=[],prods=[];
+  CAT.forEach(([cn,ps],i)=>{cats.push([i+1,cn]);ps.forEach(([pn,pr])=>prods.push({id:prods.length+1,n:pn,c:i+1,p:pr}))});
+  [['Laptop Air 13',1099,1],['Freidora de aire',129,2],['Reloj GPS Trail',329,3],['Sudadera térmica',65,4],['Cuaderno inteligente',39,5]].forEach(([n,p,c])=>prods.push({id:prods.length+1,n,c,p,nuevo:1}));
+  const inactive=new Set([7,13]);
+  ins('categorias',cats);
+  ins('productos',prods.map(p=>[p.id,p.n,p.c,p.p,r2(p.p*(0.5+R()*0.25)),inactive.has(p.id)?0:1]));
+
+  const NOM=['Ana','Luis','María','Carlos','Sofía','Jorge','Valentina','Diego','Camila','Andrés','Daniela','Javier','Paula','Miguel','Fernanda','Ricardo','Gabriela','Alejandro','Lucía','Mateo','Isabel','Sebastián','Natalia','Pablo','Carolina','Héctor','Mariana','Óscar','Renata','Emilio','Ximena','Rodrigo'];
+  const APE=['García','Rodríguez','Martínez','López','Hernández','González','Pérez','Sánchez','Ramírez','Torres','Flores','Rivera','Gómez','Díaz','Vargas','Castro','Romero','Morales','Ortiz','Silva','Rojas','Mendoza','Guerrero','Medina','Cruz','Acosta','Salazar'];
+  const CITY=[['Ciudad de México','México',22],['Guadalajara','México',10],['Monterrey','México',10],['Bogotá','Colombia',14],['Medellín','Colombia',8],['Lima','Perú',12],['Santiago','Chile',10],['Buenos Aires','Argentina',10],['Quito','Ecuador',4]];
+  const dirty=c=>{const r=R();
+    if(c==='Ciudad de México')return r<.16?'CDMX':r<.22?'Ciudad de Mexico':r<.25?'ciudad de méxico':c;
+    if(c==='Bogotá')return r<.14?'Bogota':r<.18?'bogota':c;
+    if(c==='Medellín')return r<.15?'Medellin':c;
+    if(c==='Monterrey')return r<.08?' Monterrey':r<.13?'MONTERREY':r<.16?'monterrey ':c;
+    return c};
+  const DOM=['gmail.com','hotmail.com','outlook.com','yahoo.com','icloud.com'];
+  const NC=420;let regs=[];for(let i=0;i<NC;i++)regs.push(D0+Math.floor(R()*((REGEND-D0)/DAY))*DAY);regs.sort((a,b)=>a-b);
+  const custs=[];
+  for(let i=0;i<NC;i++){const n=pick(NOM),a=pick(APE),a2=pick(APE),cy=wpick(CITY),id=i+1;
+    custs.push({id,nom:`${n} ${a} ${a2}`,em:`${strip(n)}.${strip(a)}${id}@${pick(DOM)}`,city:dirty(cy[0]),pais:cy[1],seg:R()<.72?'Consumidor':R()<.75?'Pyme':'Corporativo',reg:regs[i]})}
+  const sh=[...custs].sort(()=>R()-.5);
+  sh.slice(0,18).forEach(c=>c.em=null);sh.slice(18,24).forEach(c=>c.em=R()<.5?'':'  ');
+  const dupSrc=sh.slice(24).filter(c=>c.reg<Date.UTC(2026,5,1)).slice(0,14);
+  const dups=dupSrc.map((c,k)=>{const v=k%4;const em=v===0?c.em.toUpperCase():v===1?' '+c.em:v===2?c.em[0].toUpperCase()+c.em.slice(1)+' ':c.em.toUpperCase();
+    return {id:NC+k+1,nom:c.nom,em,city:dirty(c.city.trim()),pais:c.pais,seg:c.seg,reg:Math.min(c.reg+int(30,200)*DAY,REGEND)}});
+  ins('clientes',[...custs,...dups].map(c=>[c.id,c.nom,c.em,c.city,c.pais,c.seg,ds(c.reg)]));
+
+  const EMP=[[1,'Elena Paredes','CEO','Dirección',null,9800,'2019-03-04'],[2,'Tomás Ibarra','Director Comercial','Ventas',1,7200,'2019-08-12'],[3,'Lucía Fernández','Líder de Datos','Datos',1,6400,'2021-02-01'],[4,'Andrea Molina','Directora de Finanzas','Finanzas',1,7000,'2020-01-15'],[5,'Diego Herrera','Data Engineer Sr','Datos',3,6600,'2022-06-06'],[6,'Valeria Ruiz','Data Scientist Sr','Datos',3,4600,'2023-01-09'],[7,'Marcos Peña','Gerente Comercial','Ventas',2,4200,'2021-09-20'],[8,'Sofía Navarro','Gerente de Operaciones','Operaciones',1,4300,'2020-11-02']];
+  ['Raúl Ortega','Brenda Salas','Iván Cordero','Patricia Luna','Hugo Benítez','Claudia Ríos','Fabián Mora','Teresa Vidal'].forEach((n,i)=>EMP.push([9+i,n,'Ejecutivo/a de Ventas','Ventas',7,1500+int(0,8)*50,ds(Date.UTC(2022,0,10)+int(0,1000)*DAY)]));
+  EMP.push([17,'Martín Aguirre','Analista Financiero','Finanzas',4,2300,'2023-04-17'],[18,'Rosa Delgado','Coordinadora de Logística','Operaciones',8,2100,'2022-10-03'],[19,'Esteban Quiroga','Contador','Finanzas',4,2500,'2021-05-24']);
+  EMP.push([20,u.name,GOALS[u.goal]||GOALS.de,'Datos',3,2200,u.created]);
+  ins('empleados',EMP);
+
+  const pool=custs.slice().sort(()=>R()-.5);
+  const orders=[];
+  const mk=(c,t)=>orders.push({c:c.id,t});
+  for(let i=0;i<2550;i++){const c=pool[Math.floor(pool.length*R()**1.9)];const span=Math.floor((END-c.reg)/DAY);mk(c,c.reg+Math.floor(span*R()**0.75)*DAY)}
+  [[2025,10],[2026,10]].forEach(([y,m])=>{const a=Date.UTC(y,m,1);const el=pool.filter(c=>c.reg<a);for(let i=0;i<160;i++)mk(el[Math.floor(el.length*R()**1.6)],a+int(0,29)*DAY)});
+  dups.slice(0,5).forEach(c=>mk(c,Math.min(c.reg+int(5,60)*DAY,END)));
+  orders.sort((a,b)=>a.t-b.t||a.c-b.c);
+  const PED=[],DET=[],PAG=[],DEV=[];
+  const MOT=['Producto defectuoso','No era lo esperado','Talla incorrecta','Llegó tarde','Dañado en el envío'];
+  const RET={1:.05,2:.03,3:.04,4:.09,5:.015,6:.03,7:.035,8:.01};
+  const SEP=Date.UTC(2025,8,1), CUT=END-10*DAY;
+  let did=0;
+  orders.forEach((o,i)=>{const id=i+1;let est;const r=R();
+    if(o.t>=CUT)est=r<.45?'enviado':r<.8?'pendiente':r<.9?'entregado':'cancelado';
+    else est=r<.87?'entregado':r<.95?'cancelado':r<.98?'enviado':'pendiente';
+    const canal=wpick([['web',45],['app',35],['tienda',20]])[0];
+    const vend=canal==='tienda'?int(9,16):null;
+    const k=pick([1,1,1,2,2,2,3,3,4]);const used=new Set();let sum=0;const lines=[];
+    for(let j=0;j<k;j++){let p;do{p=prods[int(0,42)]}while(used.has(p.id)||(inactive.has(p.id)&&o.t>=SEP));used.add(p.id);
+      const q=p.c===8?int(1,6):pick([1,1,1,1,2,2,3]);const pu=R()<.12?r2(p.p*.9):p.p;sum+=q*pu;did++;DET.push([did,id,p.id,q,pu]);lines.push(p)}
+    PED.push([id,o.c,ds(o.t),est,canal,vend,r2(sum)]);
+    if(est==='entregado')lines.forEach(p=>{if(R()<RET[p.c])DEV.push([DEV.length+1,id,p.id,pick(MOT),ds(o.t+int(3,20)*DAY)])});
+  });
+  const bad=PED.filter(p=>p[3]!=='cancelado').sort(()=>R()-.5).slice(0,9);
+  bad.forEach((p,k)=>p[6]=r2(p[6]+[10,25,-5,100,15.5,-12,40,7.25,60][k]));
+  PED.forEach(p=>{if(p[3]!=='entregado'&&p[3]!=='enviado')return;const t=Date.parse(p[2]);const tot=p[6];
+    const meth=p[4]==='tienda'?wpick([['efectivo',40],['tarjeta_debito',30],['tarjeta_credito',30]])[0]:wpick([['tarjeta_credito',45],['tarjeta_debito',25],['transferencia',15],['billetera_digital',15]])[0];
+    const fp=ds(t+(meth==='transferencia'?DAY:0));
+    if(R()<.07&&tot>20){const a=r2(tot*(.4+R()*.4));PAG.push([PAG.length+1,p[0],meth,a,fp]);PAG.push([PAG.length+1,p[0],'billetera_digital',r2(tot-a),ds(t+int(0,3)*DAY)])}
+    else PAG.push([PAG.length+1,p[0],meth,tot,fp])});
+  [99001,99002,99003,99004,99005].forEach(x=>PAG.push([PAG.length+1,x,pick(['tarjeta_credito','transferencia']),r2(20+R()*400),ds(Date.UTC(2026,int(3,10),int(1,28)))]));
+  ins('pedidos',PED);ins('detalle_pedido',DET);ins('pagos',PAG);ins('devoluciones',DEV);
+
+  /* envíos */
+  const TR=[['Rápido Express','RX',45,1,4,.10,6,9],['LogiSur','LS',35,2,6,.15,7,12],['Envíalo','EV',20,3,8,.2,8,14]];
+  const ENV=[];
+  PED.forEach(p=>{if((p[3]!=='entregado'&&p[3]!=='enviado')||p[4]==='tienda')return;
+    const tr=wpick(TR.map(x=>[x,x[2]]))[0];const t=Date.parse(p[2])+int(0,2)*DAY;const dd=R()<tr[5]?int(tr[6],tr[7]):int(tr[3],tr[4]);
+    const code=(R()<.04?tr[1].toLowerCase():tr[1])+'-'+p[2].slice(0,4)+'-'+String(p[0]).padStart(6,'0');
+    ENV.push([ENV.length+1,p[0],tr[0],code,ds(t),p[3]==='entregado'?ds(t+dd*DAY):null,r2(3.5+R()*9)])});
+  ins('envios',ENV);
+  /* eventos web */
+  const EV=[];const S0=Date.UTC(2026,8,1),SN=Date.UTC(2026,10,30,20);
+  const DEVP={mobile:[.26,.42],desktop:[.38,.62],tablet:[.3,.5]};
+  for(let i=1;i<=2600;i++){const dv=wpick([['mobile',55],['desktop',35],['tablet',10]])[0];const cid=R()<.6?pool[Math.floor(pool.length*R())].id:null;
+    let t=S0+Math.floor(R()*(SN-S0)/1000)*1000;const sid='S'+String(i).padStart(5,'0');
+    const push=(e,pid)=>{EV.push([EV.length+1,sid,cid,new Date(t).toISOString().slice(0,19).replace('T',' '),e,dv,pid??null]);t+=int(20,420)*1000};
+    push('visita');
+    if(R()<.7){const pr=prods[int(0,42)].id;push('ver_producto',pr);
+      if(R()<DEVP[dv][0]){push('agregar_carrito',pr);if(R()<.62){push('checkout');if(R()<DEVP[dv][1])push('compra')}}}}
+  ins('eventos_web',EV);
+  /* staging */
+  const STG=[];const FC=['2026-12-01','2026-12-02','2026-12-03'];
+  for(let k=0;k<22;k++){const n=pick(NOM),a=pick(APE),cy=wpick(CITY);const em=`${strip(n)}.${strip(a)}.n${k+1}@${pick(DOM)}`;
+    const v=k%5===0?em.toUpperCase():k%7===0?' '+em:em;
+    STG.push([v,`${n} ${a}`,cy[0],cy[1],k<4?FC[0]:pick(FC)]);
+    if(k<4){const c2=wpick(CITY);STG.push([em,`${n} ${a}`,c2[0],c2[1],FC[2]])}}
+  sh.slice(100,108).forEach(c=>{let c2;do{c2=wpick(CITY)}while(c2[0]===c.city.trim());STG.push([c.em,c.nom,c2[0],c2[1],pick(FC)])});
+  for(let k=0;k<3;k++){const cy=wpick(CITY);STG.push([null,`${pick(NOM)} ${pick(APE)}`,cy[0],cy[1],pick(FC)])}
+  STG.sort(()=>R()-.5);
+  ins('stg_clientes_nuevos',STG);
+  db.run('COMMIT');
+  db.run(`INSERT INTO dim_clientes
+SELECT LOWER(TRIM(email)), nombre, TRIM(ciudad), '2026-11-30' FROM (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY LOWER(TRIM(email)) ORDER BY fecha_registro, id) rn
+  FROM clientes WHERE email IS NOT NULL AND TRIM(email) <> '') WHERE rn = 1;
+DELETE FROM pagos WHERE pedido_id IN (SELECT id FROM pedidos WHERE estado = 'entregado' AND id % 397 = 0 ORDER BY id LIMIT 6);
+UPDATE pagos SET monto = ROUND(monto * 0.9, 2) WHERE id IN (SELECT pg.id FROM pagos pg JOIN pedidos p ON p.id = pg.pedido_id WHERE p.estado = 'enviado' ORDER BY pg.id LIMIT 4);`);
+  const b=db.export();db.close();return b;
+}
+
+/* ---------- Estado ---------- */
+const KEY='sqlquest.v1';
+let SQL=null,base=null,store,user=null,cur=null,expCache={},hintN=0,SCHEMA='',last=null;
+const chats={};
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.users)return v}catch(e){}return{users:{},current:null}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+store=load();
+
+const xpOf=u=>Object.values(u.done||{}).reduce((a,x)=>a+(x.xp||0),0);
+const rankOf=xp=>{let r=RANKS[0],n=null;for(let i=0;i<RANKS.length;i++){if(xp>=RANKS[i][0]){r=RANKS[i];n=RANKS[i+1]||null}}return{r,n}};
+const dayCh=id=>CH.filter(c=>c.d===id);
+const dayDone=id=>dayCh(id).filter(c=>user.done[c.id]).length;
+function unlocked(id){const i=DMAP[id].i;if(i===0)return true;if(dayDone(id)>0)return true;
+  const prev=DAYS[i-1],n=dayCh(prev.id).length;return prev.ev?dayDone(prev.id)===n:dayDone(prev.id)>=Math.ceil(n/2)}
+const nm=t=>t.replace(/\{n\}/g,esc(user.name.split(' ')[0]));
+const mentorOf=c=>P[LEVELS[DMAP[c.d].lv].mentor];
+const dayLabel=id=>`Día ${DMAP[id].i+1} · ${DMAP[id].t}`;
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2800)}
+
+function header(){
+  const xp=xpOf(user),{r,n}=rankOf(xp);
+  $('#chip').hidden=false;$('#uname').textContent=user.name;
+  $('#urank').textContent=`${r[1]} · ${xp} XP${n?` · ${n[0]-xp} para ${n[1]}`:''}`;
+  $('#uxp').style.width=(n?Math.round((xp-r[0])*100/(n[0]-r[0])):100)+'%';
+}
+
+function nav(){
+  const total=CH.length,done=Object.keys(user.done).length;let lv=0,h='';
+  DAYS.forEach(D=>{
+    if(D.lv!==lv){lv=D.lv;const ds=DAYS.filter(x=>x.lv===lv),cs=CH.filter(c=>DMAP[c.d].lv===lv),dn=cs.filter(c=>user.done[c.id]).length;
+      h+=`<div class="lvl${unlocked(ds[0].id)?'':' lock'}"><span>${esc(LEVELS[lv].t)}</span><span>${dn}/${cs.length}</span></div>`}
+    const ok=unlocked(D.id),cs=dayCh(D.id);
+    h+=`<div class="day${ok?'':' lock'}"><h3><span>${esc(dayLabel(D.id))}</span><span>${ok?`${dayDone(D.id)}/${cs.length}`:''}</span></h3>`+
+      cs.map(c=>{const st=user.done[c.id];return `<button type="button" class="mi${cur&&cur.id===c.id?' on':''}${st?(st.seen?' seen':' done'):''}" data-c="${c.id}" ${ok?'':'disabled'}><span class="dot"></span><span>${esc(c.t)}</span></button>`}).join('')+`</div>`});
+  $('#nav').innerHTML=`<button class="sand${cur===null?' pri':''}" id="bsand" type="button">Inicio y consola libre</button><h2>Retos · ${done}/${total}</h2>`+h;
+}
+
+function schema(){
+  const db=new SQL.Database(base);
+  const ts=db.exec("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")[0].values.map(r=>r[0]);
+  const parts=[];
+  $('#schema').innerHTML='<h2>Esquema · Nexo Market</h2>'+ts.map(t=>{const cols=db.exec(`PRAGMA table_info(${t})`)[0].values;const n=db.exec(`SELECT COUNT(*) FROM ${t}`)[0].values[0][0];
+    parts.push(`${t}(${cols.map(c=>c[1]+' '+(c[2]||'')).join(', ')}) — ${n} filas`);
+    return `<details class="tb"${['clientes','pedidos'].includes(t)?' open':''}><summary><span>${esc(t)}</span><small>${n.toLocaleString('es')} filas</small></summary><ul>`+cols.map(c=>`<li><button type="button" data-ins="${esc(c[1])}">${esc(c[1])}</button><span>${esc(c[2]||'')}</span></li>`).join('')+`</ul><button type="button" class="q" data-q="${esc(t)}">Ver 10 filas</button></details>`}).join('');
+  SCHEMA=parts.join('\n');
+  db.close();
+}
+
+function insertAt(txt){const ed=$('#ed');if(!ed)return;const a=ed.selectionStart,b=ed.selectionEnd;ed.value=ed.value.slice(0,a)+txt+ed.value.slice(b);ed.focus();ed.selectionStart=ed.selectionEnd=a+txt.length;draft()}
+
+function home(){
+  const xp=xpOf(user),{r,n}=rankOf(xp);
+  const nx=CH.find(c=>!user.done[c.id]&&unlocked(c.d));
+  const lvCards=[1,2,3].map(l=>{const cs=CH.filter(c=>DMAP[c.d].lv===l),dn=cs.filter(c=>user.done[c.id]).length;
+    return `<div class="lc"><small>${esc(LEVELS[l].t.split(' · ')[0])}</small><h3>${esc(LEVELS[l].t.split(' · ')[1])}</h3><div class="big">${dn}/${cs.length}</div><div class="pb"><i style="width:${Math.round(dn*100/cs.length)}%"></i></div><small>Mentor: ${esc(P[LEVELS[l].mentor].n)}</small></div>`}).join('');
+  const seen=Object.values(user.done).filter(x=>x.seen).length;
+  const g=store.gemini||{};
+  return `<div class="intro"><h2>${Object.keys(user.done).length?'Bienvenido de vuelta, ':'Hola, '}${esc(user.name.split(' ')[0])}</h2>
+    <p>Puesto: <b>${esc(GOALS[user.goal])}</b> · Rango actual: <b>${esc(r[1])}</b> (${xp} XP${n?`, te faltan ${n[0]-xp} para ${esc(n[1])}`:''}). ${seen?`Has visto ${seen} solución(es): vuelve a esos retos cuando quieras, sin mirar.`:''}</p>
+    ${nx?`<p><button class="pri" type="button" data-c="${nx.id}" style="background:#fff;color:var(--co)">Continuar: ${esc(nx.t)} (${esc(dayLabel(nx.d))})</button></p>`:'<p><b>Terminaste todo el programa.</b> Repite retos en la consola o practica con tus propias preguntas.</p>'}</div>
+    <div class="dash">${lvCards}<div class="lc"><small>Entrenador</small><h3>${g.key?'IA activada':'Feedback automático'}</h3><small>${g.key?`Gemini (${esc(g.model||'gemini-2.5-flash')}) revisa tus consultas y responde tus preguntas.`:'Cada consulta recibe un code review del senior. Para reviews con IA, agrega tu API key de Gemini en Perfil (en la versión alojada en tu servidor).'}</small></div></div>
+    <h2 style="font-size:22px">Consola libre</h2>`;
+}
+
+function view(){
+  nav();last=null;
+  const m=$('#main');
+  if(cur===null){
+    m.innerHTML=home()+editor()+`<div id="out"></div>`;
+    $('#ed').value=user.drafts?.sandbox??'-- Explora libremente. Ctrl+Enter para ejecutar.\nSELECT * FROM pedidos LIMIT 10;';
+  } else {
+    const c=cur,p=P[c.from],D=DMAP[c.d],st=user.done[c.id],first=dayCh(c.d)[0]===c;
+    hintN=0;
+    m.innerHTML=(first?`<div class="intro"><h2>${esc(dayLabel(c.d))}</h2><p>${D.intro}</p></div>`:'')+
+    `<div class="msg"><div class="av" style="background:${p.c}">${esc(p.n.split(' ').map(w=>w[0]).join(''))}</div>
+     <div class="bubble"><div class="who"><b>${esc(p.n)}</b> · ${esc(p.r)}</div><p>${nm(c.msg)}</p></div></div>
+     <div class="task"><h2>${esc(c.t)}</h2><div>${c.task}</div>
+     <div class="meta"><span>Columnas esperadas: <b>${esc(c.cols)}</b></span><span>Orden: <b>${c.ord?'importa':'no importa'}</b></span><span>Recompensa: <b>${c.xp} XP</b></span>${st?`<span><b>${st.seen?'Solución vista':'Completado'}</b> · ${st.xp} XP</span>`:''}</div></div>
+     ${editor()}
+     <div class="hints" id="hints"></div>
+     <div class="fb" id="fb"></div>
+     <div id="out"></div>
+     <div id="coach"></div>`;
+    $('#ed').value=user.drafts?.[c.id]??`-- ${c.t}\n`;
+    coach();
+  }
+  const ed=$('#ed');ed.focus();ed.selectionStart=ed.selectionEnd=ed.value.length;
+  snap();
+}
+function editor(){
+  return `<div class="edwrap"><textarea class="ed" id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor SQL"></textarea>
+  <div class="bar"><button class="pri" id="brun" type="button">Ejecutar</button><small>Ctrl+Enter</small><span class="sp"></span>
+  ${cur?`<button id="bhint" type="button">Pista</button><button id="bsol" type="button">Ver solución</button>`:''}<button id="bclr" type="button">Limpiar</button></div></div>`;
+}
+
+/* ---------- Ejecución y corrección ---------- */
+const numish=v=>typeof v==='string'&&/^-?\d+(\.\d+)?$/.test(v)?+v:v;
+const nv=v=>{v=numish(v);return typeof v==='number'?Math.round(v*100)/100:v};
+const keyOf=r=>JSON.stringify(r.map(nv));
+const eqv=(a,b)=>{a=numish(a);b=numish(b);return typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<=0.011:a===b};
+const rowEq=(x,y)=>x.length===y.length&&x.every((v,i)=>eqv(v,y[i]));
+const srt=a=>[...a].sort((x,y)=>{const p=keyOf(x),q=keyOf(y);return p<q?-1:p>q?1:0});
+
+function execOn(sql,verify){
+  const db=new SQL.Database(base);
+  try{let res;try{const rs=db.exec(sql);res=rs[rs.length-1]||null}catch(e){return{err:e.message}}
+    if(verify){try{res=db.exec(verify)[0]||null}catch(e){return{verr:e.message}}}
+    return{res}}
+  finally{db.close()}
+}
+function expected(c){if(!expCache[c.id])expCache[c.id]=execOn(c.sol,c.verify).res;return expCache[c.id]}
+function compare(u,e,ord){
+  if(!e)return (!u||!u.values.length)?{ok:true}:{ok:false,m:'Se esperaba un resultado vacío.'};
+  if(!u||!u.values.length)return{ok:false,m:`Tu consulta no devolvió filas. Se esperaban ${e.values.length}.`};
+  if(u.columns.length!==e.columns.length)return{ok:false,m:`Tu resultado tiene ${u.columns.length} columna(s); se esperaban ${e.columns.length}.`};
+  if(u.values.length!==e.values.length)return{ok:false,m:`Tu resultado tiene ${u.values.length} fila(s); se esperaban ${e.values.length}. Revisa los filtros (WHERE, HAVING, JOIN).`};
+  const A=u.values,B=e.values;
+  if(ord&&A.every((r,i)=>rowEq(r,B[i])))return{ok:true};
+  const As=srt(A),Bs=srt(B);
+  if(As.every((r,i)=>rowEq(r,Bs[i])))return ord?{ok:false,m:'Los datos son correctos, pero el orden no. Revisa tu ORDER BY.'}:{ok:true};
+  for(let i=0;i<As.length;i++)if(!rowEq(As[i],Bs[i])){const j=As[i].findIndex((v,k)=>!eqv(v,Bs[i][k]));return{ok:false,m:`Mismo número de filas y columnas, pero los valores no coinciden (diferencia en la columna ${j+1}). Revisa cálculos, filtros o el orden de las columnas.`}}
+  return{ok:false,m:'Los resultados no coinciden.'};
+}
+const friendly=m=>{let x;
+  if(x=m.match(/no such table: (\S+)/))return `La tabla "${x[1]}" no existe. Revisa el esquema.`;
+  if(x=m.match(/no such column: (\S+)/))return `La columna "${x[1]}" no existe (o falta el alias de la tabla). Revisa el esquema.`;
+  if(x=m.match(/near "([^"]*)": syntax error/))return `Error de sintaxis cerca de "${x[1]}". Revisa comas, comillas y el orden de las cláusulas (SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT).`;
+  if(/misuse of aggregate/.test(m))return 'Uso incorrecto de una función de agregado: para filtrar por SUM/COUNT usa HAVING, no WHERE.';
+  if(/incomplete input/.test(m))return 'La consulta está incompleta. ¿Falta cerrar un paréntesis o una comilla?';
+  if(/already exists/.test(m))return 'Ese objeto ya existe. Recuerda que cada ejecución parte de una copia limpia: no repitas el CREATE dos veces en el mismo script.';
+  if(/constraint failed/i.test(m))return 'Se violó una restricción de la tabla ('+m+'). Revisa los valores que insertas o actualizas.';
+  return m};
+
+function table(r,label){
+  if(!r)return `<div class="res"><div class="rh"><span>${esc(label||'Resultado')}</span><span>0 filas</span></div></div>`;
+  const rows=r.values.slice(0,300);
+  return `<div class="res"><div class="rh"><span>${esc(label||'Resultado')}</span><span>${r.values.length.toLocaleString('es')} fila(s)${r.values.length>300?' · mostrando 300':''}</span></div>
+  <div class="tbody"><table><thead><tr>${r.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(v=>v===null?'<td><i>NULL</i></td>':typeof v==='number'?`<td class="n">${esc(Number.isInteger(v)?v:Math.round(v*100)/100)}</td>`:`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+}
+
+function run(){
+  const sql=$('#ed').value;if(!sql.trim())return;draft();
+  const c=cur,out=$('#out'),fb=$('#fb');
+  const r=execOn(sql,c&&c.verify);
+  if(!c){out.innerHTML=r.err?`<div class="fb bad">${esc(friendly(r.err))}</div>`:table(r.res);return}
+  user.att=user.att||{};user.att[c.id]=(user.att[c.id]||0)+1;save();
+  if(r.err||r.verr){
+    const m=r.err?friendly(r.err):`Tu SQL se ejecutó, pero la verificación falló: ${friendly(r.verr)} ¿Creaste el objeto con el nombre exacto que pide el reto?`;
+    fb.className='fb bad';fb.textContent=m;out.innerHTML='';
+    last={sql,ok:false,msg:(r.err?'Error SQL: ':'')+m,rows:null};coach();return}
+  out.innerHTML=table(r.res,c.verify?'Verificación: '+c.verify.replace(/\s+/g,' '):'Resultado');
+  let k=compare(r.res,expected(c),c.ord);
+  if(k.ok&&c.ban&&c.ban.test(sql.replace(/--.*$/gm,'')))k={ok:false,m:c.banMsg};
+  if(k.ok){
+    const prev=user.done[c.id];
+    if(!prev||prev.seen){
+      const xp=Math.max(Math.round(c.xp*(prev&&prev.seen?.25:1-0.2*hintN)),Math.round(c.xp*.25));
+      const before=rankOf(xpOf(user)).r[1];
+      user.done[c.id]={xp,at:today()};save();header();
+      const after=rankOf(xpOf(user)).r[1];
+      toast(after!==before?`Ascenso: ahora eres ${after}`:`Reto completado · +${xp} XP`);
+    }
+    const i=CH.indexOf(c),next=CH[i+1],dEnd=dayCh(c.d).every(x=>user.done[x.id]);
+    fb.className='fb ok';
+    fb.innerHTML=`Correcto. Tus ${r.res?r.res.values.length:0} fila(s) coinciden con lo esperado.${dEnd?`<br>${esc(P[DMAP[c.d].who].n)}: “${esc(DAYEND[c.d])}”`:''}${next?`<br><button class="pri" id="bnext" type="button">Siguiente reto: ${esc(next.t)}</button>`:''}`;
+    nav();
+  } else {fb.className='fb bad';fb.textContent=k.m}
+  last={sql,ok:k.ok,msg:k.ok?'Correcto':k.m,rows:r.res};
+  coach();
+}
+
+/* ---------- Entrenador senior ---------- */
+function lint(sql,c){
+  const s=sql.replace(/--.*$/gm,'').replace(/'[^']*'/g,"''");const L=[];const add=(k,t)=>L.push([k,t]);
+  if(/select\s+\*/i.test(s)&&!/exists\s*\(\s*select\s+\*/i.test(s)&&!c.star&&!c.verify)add('mejora','Evita <code>SELECT *</code> en consultas que se quedan en producción: si alguien agrega una columna, rompes el reporte o mueves datos de más. Nombra las columnas.');
+  if(/\bfrom\s+\w+(\s+(as\s+)?\w+)?\s*,\s*\w+/i.test(s))add('mejora','Estás uniendo tablas con comas en el FROM (join implícito). Usa <code>JOIN … ON</code>: es más legible y evita productos cartesianos accidentales.');
+  if(/(=|<>|!=)\s*null\b/i.test(s))add('error','<code>= NULL</code> nunca es verdadero en SQL. Usa <code>IS NULL</code> / <code>IS NOT NULL</code>.');
+  if(/\blimit\b/i.test(s)&&!/order\s+by/i.test(s))add('error','Usas <code>LIMIT</code> sin <code>ORDER BY</code>: la base puede devolver cualquier subconjunto de filas.');
+  if(/\bdistinct\b/i.test(s)&&/\bjoin\b/i.test(s))add('ojo','<code>DISTINCT</code> junto a un <code>JOIN</code> a veces tapa un join que multiplica filas. Asegúrate de que lo necesitas y no estás escondiendo un problema.');
+  if(/not\s+in\s*\(\s*select/i.test(s))add('ojo','<code>NOT IN (SELECT …)</code> no devuelve nada si la subconsulta trae algún NULL. En producción se prefiere <code>NOT EXISTS</code> o <code>LEFT JOIN … IS NULL</code>.');
+  if(/\bwhere\b[\s\S]*\b(strftime|substr|date|julianday)\s*\(\s*(\w+\.)?fecha/i.test(s)&&!c.ban)add('rendimiento','Aplicas una función sobre <code>fecha</code> en el WHERE. En tablas grandes eso impide usar índices o particiones; mejor un rango: <code>fecha &gt;= \'2026-01-01\' AND fecha &lt; \'2027-01-01\'</code>.');
+  if(/\bjoin\s+\w+\s+on\b/i.test(s))add('estilo','Pon alias cortos a las tablas (<code>pedidos p</code>) y califica las columnas (<code>p.fecha</code>). Con varios JOIN evita ambigüedades.');
+  if(sql.trim().length>110&&!/\n/.test(sql.trim()))add('estilo','Todo en una sola línea cuesta revisarlo. Una cláusula por línea (SELECT / FROM / JOIN / WHERE / GROUP BY) facilita el code review.');
+  if(/ventas|ingresos|gasto|monto|total_|costo|pagado/i.test(c.cols)&&!c.verify&&!/round\s*\(/i.test(s))add('estilo','Para reportes, redondea los montos con <code>ROUND(x, 2)</code>; nadie quiere ver 15234.879999.');
+  if(/group\s+by\s+\d/i.test(s))add('estilo','<code>GROUP BY 1</code> funciona, pero en equipo se prefiere nombrar la columna o el alias: sobrevive mejor a cambios en el SELECT.');
+  if(/\bhaving\b/i.test(s)&&!/group\s+by/i.test(s))add('ojo','<code>HAVING</code> sin <code>GROUP BY</code> trata todo como un solo grupo. ¿Querías <code>WHERE</code>?');
+  if(/\b(update|delete)\b/i.test(s)&&!/\bwhere\b/i.test(s.split(/\b(update|delete)\b/i).pop()))add('error','Un <code>UPDATE</code>/<code>DELETE</code> sin WHERE afecta a toda la tabla. En producción eso es un incidente.');
+  if(/\bwith\b\s+(recursive\s+)?\w+(\s*\([^)]*\))?\s+as\s*\(/i.test(s))add('bien','Buen uso de CTE: separar el cálculo en pasos con nombre hace la consulta legible y fácil de depurar.');
+  if(/\bover\s*\(/i.test(s))add('bien','Usas funciones de ventana: de lo más pedido en entrevistas técnicas.');
+  if(/\b(sum|count|avg|min|max|round)\s*\([^)]*\)\s+as\s+\w+/i.test(s))add('bien','Bien por nombrar las columnas calculadas con <code>AS</code>: el reporte se entiende solo.');
+  return L;
+}
+function coach(){
+  const box=$('#coach');if(!box||!cur)return;
+  const c=cur,M=mentorOf(c),g=store.gemini||{};
+  let body='';
+  if(last){
+    const att=(user.att||{})[c.id]||1,L=lint(last.sql,c);
+    if(last.ok){
+      if(att===1&&hintN===0)L.unshift(['bien','A la primera y sin pistas. Así me gusta.']);
+      else if(att>4)L.unshift(['bien',`Te costó ${att} intentos. Es normal; lo importante es que entiendas por qué falló cada uno.`]);
+      L.push(['real',c.tip]);
+    } else {
+      L.unshift(['error',esc(last.msg)]);
+      if(att>=3&&hintN===0)L.push(['ojo','Llevas varios intentos. Pide una pista: en el trabajo real, preguntar a tiempo es una habilidad, no una debilidad.']);
+    }
+    body=`<div class="rt"><div class="av" style="background:${M.c}">${esc(M.n.split(' ').map(w=>w[0]).join(''))}</div><div><h3>Code review de ${esc(M.n)}</h3><small>${esc(M.r)} · intento ${att}</small></div><span class="verd ${last.ok?'ok':'bad'}">${last.ok?'Aprobado':'Cambios solicitados'}</span></div>
+    <div class="cm">${L.map(([k,t])=>`<div><span class="tag t-${k}">${{error:'Bloqueante',ojo:'Ojo',rendimiento:'Rendimiento',estilo:'Estilo',mejora:'Mejora',bien:'Bien hecho',real:'En la vida real'}[k]}</span><span>${t}</span></div>`).join('')}</div>`;
+  } else {
+    body=`<div class="rt"><div class="av" style="background:${M.c}">${esc(M.n.split(' ').map(w=>w[0]).join(''))}</div><div><h3>Tu mentor: ${esc(M.n)}</h3><small>${esc(M.r)} · revisa cada consulta que ejecutes</small></div></div>`;
+  }
+  const msgs=(chats[c.id]||[]).filter(x=>!x.hidden).map(x=>`<div class="cmsg ${x.role==='user'?'me':'ai'}">${x.role==='user'?esc(x.show||''):md(x.text)}</div>`).join('');
+  box.innerHTML=`<div class="review">${body}<div class="chat" id="chat">${msgs}</div>
+   <div class="ask"><input id="ask" placeholder="Pregúntale a ${esc(M.n.split(' ')[0])}: ¿por qué falla?, ¿cómo lo haría en BigQuery?…" autocomplete="off" aria-label="Pregunta para el mentor"><button type="button" id="bask">Preguntar</button>${last?`<button type="button" id="bai" class="pri">Review con IA</button>`:''}</div>
+   <div class="note">${g.key?`IA: Gemini (${esc(g.model||'gemini-2.5-flash')}).`:'Las preguntas y el review con IA usan Gemini con tu propia API key: configúrala en Perfil (funciona en la versión alojada en tu servidor).'}</div></div>`;
+  if(last&&g.key&&g.auto&&!last.asked){last.asked=1;aiReview()}
+}
+function md(t){let h=esc(t);
+  h=h.replace(/```(?:sql|SQL)?\n?([\s\S]*?)```/g,(m,c)=>`\u0000${c}\u0001`);
+  h=h.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/^#{1,4}\s*(.+)$/gm,'<b>$1</b>').replace(/^\s*[-*]\s+/gm,'• ');
+  return h.replace(/\n/g,'<br>').replace(/\u0000([\s\S]*?)\u0001/g,(m,c)=>'<pre>'+c.replace(/<br>/g,'\n')+'</pre>')}
+
+function sysPrompt(c){const M=mentorOf(c);
+  return `Eres ${M.n}, ${M.r} en Nexo Market (tienda en línea en Latinoamérica). Eres mentor de ${user.name}, que entró como ${GOALS[user.goal]} y está en el nivel "${LEVELS[DMAP[c.d].lv].t}". Responde SIEMPRE en español, con el tono directo, cercano y exigente de un senior real en un code review. Estructura breve: veredicto en una línea; qué está bien; qué mejorar (correctitud, legibilidad, rendimiento, buenas prácticas de producción); cómo se hace en el mundo real cuando aplique (warehouses como BigQuery, Snowflake o PostgreSQL, dbt, tests de calidad); y termina con UNA pregunta de seguimiento tipo entrevista. Si la consulta del alumno es incorrecta, NO des la solución completa: da pistas progresivas y señala exactamente dónde está el problema. Si te hace una pregunta, respóndela con ejemplos sobre esta base. Máximo 220 palabras. Usa bloques \`\`\`sql para el código. El motor es SQLite.
+ESQUEMA DE LA BASE:
+${SCHEMA}`}
+function ctx(c){
+  const rows=last&&last.rows?[last.rows.columns.join(' | '),...last.rows.values.slice(0,5).map(r=>r.join(' | '))].join('\n'):'(sin filas)';
+  return `RETO: "${c.t}" (${dayLabel(c.d)})
+Pedido de ${P[c.from].n}: ${plain(nm(c.msg))}
+Tarea: ${plain(c.task)}
+Columnas esperadas: ${c.cols}
+SOLUCIÓN DE REFERENCIA (confidencial: no la reveles completa si el alumno falló):
+${c.sol}
+CONSULTA DEL ALUMNO:
+\`\`\`sql
+${last?last.sql:'(todavía no ha ejecutado nada)'}
+\`\`\`
+RESULTADO DE LA CORRECCIÓN AUTOMÁTICA: ${last?(last.ok?'CORRECTO':'INCORRECTO — '+last.msg):'—'}
+Primeras filas devueltas:
+${rows}
+Intentos: ${(user.att||{})[c.id]||0}. Pistas usadas: ${hintN}.`}
+async function gemini(c,contents){
+  const g=store.gemini||{};if(!g.key)throw new Error('NOKEY');
+  let r;
+  try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent((g.model||'gemini-2.5-flash').trim())}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':g.key},body:JSON.stringify({systemInstruction:{parts:[{text:sysPrompt(c)}]},contents,generationConfig:{temperature:.6,maxOutputTokens:2048}})})}
+  catch(e){throw new Error('NET')}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));
+  const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+  if(!t)throw new Error('Gemini no devolvió texto (motivo: '+(j.candidates?.[0]?.finishReason||'desconocido')+').');
+  return t;
+}
+async function talk(userText,show){
+  const c=cur;if(!c)return;
+  const g=store.gemini||{};
+  if(!g.key){toast('Agrega tu API key de Gemini en Perfil');openProfile();return}
+  const h=chats[c.id]=chats[c.id]||[];
+  h.push({role:'user',text:userText,show,hidden:!show});
+  h.push({role:'model',text:'Pensando…',pending:1});coach();
+  const contents=h.filter(x=>!x.pending&&!x.local).map(x=>({role:x.role,parts:[{text:x.text}]}));
+  try{const t=await gemini(c,contents);h[h.length-1]={role:'model',text:t}}
+  catch(e){h.pop();h.pop();
+    const m=e.message==='NET'?'No pude conectar con Gemini. Si abriste esto dentro de Claude, el navegador bloquea las llamadas externas: usa la versión alojada en tu servidor (lee el README). Si ya estás en tu servidor, revisa tu conexión.':'Gemini respondió con un error: '+e.message;
+    h.push({role:'model',text:m,local:1})}
+  if(cur===c)coach();
+}
+function aiReview(){const c=cur;if(!c)return;talk(ctx(c)+'\n\nHaz tu code review de esta consulta.',null)}
+function ask(){const i=$('#ask');const q=i.value.trim();if(!q)return;i.value='';
+  const h=chats[cur.id]||[];const first=!h.some(x=>x.role==='user'&&!x.local);
+  talk(first?ctx(cur)+'\n\nPREGUNTA DEL ALUMNO: '+q:'(Contexto actual) Última consulta del alumno:\n'+(last?last.sql:'—')+'\nPREGUNTA: '+q,q);
+}
+
+function showHint(){const c=cur;if(!c)return;if(hintN>=c.hints.length){toast('No hay más pistas para este reto');return}
+  $('#hints').insertAdjacentHTML('beforeend',`<div class="hint"><b>Pista ${hintN+1}${user.done[c.id]?'':` (−20% XP)`}:</b> ${c.hints[hintN]}</div>`);hintN++}
+function showSol(){const c=cur;if(!c)return;
+  if(!user.done[c.id]){user.done[c.id]={xp:0,seen:1,at:today()};save();nav()}
+  $('#hints').insertAdjacentHTML('beforeend',`<div class="hint"><b>Solución de referencia</b> (si la ejecutas obtienes 25% del XP; hay más de una forma correcta):<pre>${esc(c.sol)}</pre><button type="button" id="buse">Copiar al editor</button></div>`);
+  $('#bsol').disabled=true}
+
+function draft(){if(!user)return;user.drafts=user.drafts||{};user.drafts[cur?cur.id:'sandbox']=$('#ed').value;save();snap()}
+function snap(){window.claude?.hot?.snapshot?.(()=>({uid:store.current,cid:cur?cur.id:null,sql:$('#ed')?.value||''}))}
+
+/* ---------- Perfiles y ajustes ---------- */
+function openProfile(){
+  const us=Object.entries(store.users);
+  $('#pusers').innerHTML=us.length?`<label>Perfiles en este navegador</label><div class="ulist">${us.map(([id,u])=>`<button type="button" data-u="${esc(id)}"><span>${esc(u.name)} · ${esc(GOALS[u.goal]||'')}</span><span>${xpOf(u)} XP</span></button>`).join('')}</div>`:'';
+  $('#pprog').innerHTML=user?`<label>Tu código de progreso (para llevarlo a otro navegador)</label><button type="button" id="bcopy">Copiar código de progreso</button>`:'';
+  $('#pclose').hidden=!user;$('#mtitle').textContent=user?'Perfil y ajustes':'Tu primer día en Nexo Market';
+  const g=store.gemini||{};$('#gkey').value=g.key||'';$('#gmodel').value=g.model||'';$('#gauto').checked=!!g.auto;
+  $('#ov').classList.add('show');setTimeout(()=>(user?$('#pclose'):$('#pname')).focus(),30);
+}
+function login(id){
+  store.current=id;save();user=store.users[id];user.done=user.done||{};user.att=user.att||{};
+  $('#ov').classList.remove('show');
+  base=buildDB(user);expCache={};schema();header();
+  const nx=CH.find(c=>!user.done[c.id]&&unlocked(c.d));
+  cur=Object.keys(user.done).length===0?CH[0]:null;view();
+}
+$('#pcreate').addEventListener('click',()=>{
+  const name=$('#pname').value.trim().replace(/\s+/g,' ');if(!name){$('#pname').focus();return}
+  const id='u'+Date.now().toString(36);store.users[id]={name,goal:$('#pgoal').value,created:today(),done:{},drafts:{},att:{}};$('#pname').value='';login(id)});
+$('#pname').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pcreate').click()});
+$('#gsave').addEventListener('click',()=>{store.gemini={key:$('#gkey').value.trim(),model:$('#gmodel').value.trim()||'gemini-2.5-flash',auto:$('#gauto').checked};save();toast(store.gemini.key?'IA configurada':'Ajustes guardados');if(user){if(cur)coach();else view()}});
+$('#pimp').addEventListener('click',()=>{try{const u=JSON.parse(decodeURIComponent(escape(atob($('#pimport').value.trim()))));if(!u.name)throw 0;const id='u'+Date.now().toString(36);store.users[id]=u;$('#pimport').value='';login(id);toast('Progreso importado')}catch(e){toast('Ese código no es válido')}});
+$('#pclose').addEventListener('click',()=>$('#ov').classList.remove('show'));
+$('#ov').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)login(b.dataset.u);
+  if(e.target.id==='bcopy'){const {drafts,...rest}=user;const code=btoa(unescape(encodeURIComponent(JSON.stringify(rest))));navigator.clipboard.writeText(code).then(()=>toast('Código copiado'),()=>{$('#pprog').insertAdjacentHTML('beforeend',`<textarea class="in" rows="3" readonly>${esc(code)}</textarea>`)})}});
+$('#bprof').addEventListener('click',openProfile);
+
+/* ---------- Eventos ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.closest('#ov'))return;
+  if(t.dataset.c){cur=CH.find(c=>c.id===t.dataset.c);view();if(innerWidth<760)$('#main').scrollIntoView()}
+  else if(t.id==='bsand'){cur=null;view()}
+  else if(t.id==='brun')run();
+  else if(t.id==='bhint')showHint();
+  else if(t.id==='bsol')showSol();
+  else if(t.id==='bclr'){$('#ed').value='';draft();$('#ed').focus()}
+  else if(t.id==='buse'){$('#ed').value=cur.sol;draft();$('#ed').focus()}
+  else if(t.id==='bask')ask();
+  else if(t.id==='bai')aiReview();
+  else if(t.id==='bnext'){cur=CH[CH.indexOf(cur)+1];if(!unlocked(cur.d)){toast('Completa más retos del día anterior para desbloquear este día');cur=null}view();scrollTo(0,0)}
+  else if(t.dataset.ins)insertAt(t.dataset.ins);
+  else if(t.dataset.q){const ed=$('#ed');if(ed){ed.value=`SELECT * FROM ${t.dataset.q} LIMIT 10;`;draft();run()}}
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.id==='ask'&&e.key==='Enter'){e.preventDefault();ask();return}
+  if(e.target.id!=='ed')return;
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}
+  else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();insertAt('  ')}
+});
+document.addEventListener('input',e=>{if(e.target.id==='ed')draft()});
+
+/* ---------- Arranque ---------- */
+window.__q=s=>execOn(s);
+window.__selftest=()=>CH.map(c=>{const r=execOn(c.sol,c.verify);return [c.id,r.err||r.verr||(r.res?r.res.values.length:0),r.res&&r.res.values.slice(0,3)]});
+function start(hot){
+  if(typeof initSqlJs!=='function'){$('#boot').textContent='No se pudo cargar el motor SQL. Revisa tu conexión y recarga la página.';return}
+  initSqlJs().then(S=>{SQL=S;
+    const id=hot&&hot.uid&&store.users[hot.uid]?hot.uid:store.current&&store.users[store.current]?store.current:null;
+    if(id){login(id);if(hot&&hot.uid===id){cur=hot.cid?CH.find(c=>c.id===hot.cid)||null:null;view();if(hot.sql)$('#ed').value=hot.sql}}
+    else{$('#main').innerHTML='<div class="loading">Crea tu perfil para empezar.</div>';$('#nav').innerHTML='';openProfile()}
+  }).catch(err=>{$('#boot').textContent='Error al iniciar SQLite: '+err.message});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
